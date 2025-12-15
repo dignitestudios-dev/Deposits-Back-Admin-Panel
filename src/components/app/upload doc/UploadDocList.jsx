@@ -50,11 +50,11 @@ export default function UploadDocList({documentList,getDocumentList,pagination,s
         </p>
       </div>
       {/* Header */}
-        <div className="grid grid-cols-6 font-[400] bg-gray-50 py-4 px-2 rounded-[10px] text-[14px] text-gray-700">
+        <div className="grid grid-cols-5 font-[400] bg-gray-50 py-4 px-2 rounded-[10px] text-[14px] text-gray-700">
         <div className="pl-2">Document Title</div>
         <div>Category</div>
         <div>Date Modified</div>
-        <div>State Uploaded For</div>
+      
        
         <div>Files</div>
         <div>Action</div>
@@ -62,7 +62,7 @@ export default function UploadDocList({documentList,getDocumentList,pagination,s
       {/* Rows */}
 {documentList?.map((doc,idx)=>(
     <div key={idx}
-        className={`grid grid-cols-6 items-center py-1 px-2 text-sm border-b overflow-y-auto`}
+        className={`grid grid-cols-5 items-center py-1 px-2 text-sm border-b overflow-y-auto`}
       >
         <div className="flex items-center gap-2 pl-2">
           {/* <img
@@ -76,7 +76,7 @@ export default function UploadDocList({documentList,getDocumentList,pagination,s
         <div>
         {dateFormate(doc.updatedAt)}
         </div>
-        <div>{doc.state}</div>
+     
         
         <div className="bg-[#F6F6F6] py-3 px-3 w-[170px] rounded-[10px]">
         <span className="rounded-full  font-semibold text-xs ">
