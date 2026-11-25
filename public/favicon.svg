@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#FFFFFF"/>
+  <!-- Top circular arrow -->
+  <path d="M12.5 22.5C16.2 13.8 24.8 8 34.5 8C42.2 8 49.1 11.7 53.5 17.6" stroke="#0044B5" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M55.8 11.2L56.2 22.6L45.4 18.8L55.8 11.2Z" fill="#0044B5"/>
+  <!-- Bottom circular arrow -->
+  <path d="M51.5 41.5C47.8 50.2 39.2 56 29.5 56C21.8 56 14.9 52.3 10.5 46.4" stroke="#0044B5" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M8.2 52.8L7.8 41.4L18.6 45.2L8.2 52.8Z" fill="#0044B5"/>
+  <!-- DB monogram -->
+  <text x="32" y="38.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="20" letter-spacing="-0.5" fill="#0044B5">DB</text>
+</svg>
