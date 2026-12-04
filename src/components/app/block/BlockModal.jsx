@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import Modal from "react-modal";
 import { FiX } from "react-icons/fi";
+import { ErrorToast } from "../../global/Toaster";
 
 Modal.setAppElement("#root"); // make sure your app root id is 'root'
 
-export default function BlockModal({ isOpen, onClose , block , user}) {
+export default function BlockModal({ isOpen, onClose , block , user, role, loading = false}) {
  
   const [desc, setDesc] = useState("");
   const [notification, setNotification] = useState("");
@@ -25,7 +26,7 @@ export default function BlockModal({ isOpen, onClose , block , user}) {
       </button>
 <div className="flex items-center gap-3 py-4">
   <img src={user?.profilePicture|| user?.user?.profilePicture} alt="" className="w-12 h-12 rounded-full object-cover"/>
-  <p className="flex flex-col text-[16px] font-[500] text-[#181818]">{user?.name|| user?.user?.name } <span className="text-[14px] font-[400] text-[#565656]">{user?.name ? "Tenant" : user?.user?.name ? "Landlord" : ""}</span></p>
+  <p className="flex flex-col text-[16px] font-[500] text-[#181818]">{user?.name|| user?.user?.name } <span className="text-[14px] font-[400] text-[#565656]">{role || (user?.name ? "Tenant" : user?.user?.name ? "Landlord" : "")}</span></p>
 </div>
       {/* Notification */}
       <div className="my-6">
@@ -62,8 +63,15 @@ export default function BlockModal({ isOpen, onClose , block , user}) {
           Cancel
         </button>
         <button
-          className="px-8 py-2 rounded-full bg-[red] text-white font-medium"
-          onClick={() => block(desc, setDesc)}
+          disabled={loading}
+          className="px-8 py-2 rounded-full bg-[red] text-white font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+          onClick={() => {
+            if (!desc.trim()) {
+              ErrorToast("Please enter a reason for blocking");
+              return;
+            }
+            block(desc.trim(), setDesc);
+          }}
         >
           Block
         </button>

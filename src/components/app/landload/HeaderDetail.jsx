@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { landlordpic } from "../../../assets/export";
 import BlockModal from "../block/BlockModal";
+import BlockDeletedModal from "../block/BlockDeletedModal";
 
-export default function HeaderDetail({landlord , blockLandlord , isOpen , setIsOpen}) {
-  console.log(landlord,"landlord")
+export default function HeaderDetail({landlord , blockLandlord , isOpen , setIsOpen , unblockOpen , setUnblockOpen , unblockLandlord , actionLoading}) {
  
   return (
     <div className=" pb-28 bg-white rounded-[8px] p-4">
@@ -38,12 +38,19 @@ export default function HeaderDetail({landlord , blockLandlord , isOpen , setIsO
               </span>
             </p>
           </div>
-          {landlord?.user?.isBlocked === true ? <button onClick={() => setIsOpen(!isOpen)} className="text-[#FFF] bg-[#DC1D00] px-8 py-2 rounded-[40px] mt-12 border-[1px] border-[#E3DBDB]">Remove from Block list</button> : <button onClick={() => setIsOpen(!isOpen)} className="text-[#DC1D00] px-8 py-2 rounded-[40px] mt-12 border-[1px] border-[#E3DBDB]">Add to Block list</button>}
+          {landlord?.user?.isBlocked === true ? <button onClick={() => setUnblockOpen(true)} className="text-[#FFF] bg-[#DC1D00] px-8 py-2 rounded-[40px] mt-12 border-[1px] border-[#E3DBDB]">Remove from Block list</button> : <button onClick={() => setIsOpen(!isOpen)} className="text-[#DC1D00] px-8 py-2 rounded-[40px] mt-12 border-[1px] border-[#E3DBDB]">Add to Block list</button>}
 
 
         </div>
       </div>
-      <BlockModal isOpen={isOpen} onClose={() => setIsOpen(!isOpen)} block={blockLandlord} user={landlord}/>
+      <BlockModal isOpen={isOpen} onClose={() => setIsOpen(!isOpen)} block={blockLandlord} user={landlord} role="Landlord" loading={actionLoading}/>
+      <BlockDeletedModal
+        isOpen={unblockOpen}
+        onClose={() => setUnblockOpen(false)}
+        userInfo={{ _id: landlord?.user?._id, type: "landlord", user: { _id: landlord?.user?._id, name: landlord?.user?.name, profilePicture: landlord?.user?.profilePicture } }}
+        unblock={unblockLandlord}
+        loading={actionLoading}
+      />
     </div>
   );
 }

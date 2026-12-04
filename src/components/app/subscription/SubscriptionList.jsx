@@ -1,16 +1,12 @@
 import React from "react";
 import { useNavigate } from "react-router";
 import Pagination from "../../global/Pagination";
+import EmptyState from "../../global/EmptyState";
+import StatusBadge from "../../global/StatusBadge";
+import { formatStatus } from "../../../lib/helpers";
 
 
-const badgeClass = (status) => {
-  if (status === "active") return "bg-green-100 text-green-700";
-  if (status === "inactive") return "bg-red-100 text-red-600";
-  if (status === "cancelled") return "bg-yellow-100 text-yellow-600";
-  return "bg-gray-200 text-gray-700";
-};
-
-export default function SubscriptionList({subscriptions,pagination,setPage}) {
+export default function SubscriptionList({subscriptions,pagination,setPage,filtered}) {
   
     const navigate = useNavigate();
   return (
@@ -22,7 +18,7 @@ export default function SubscriptionList({subscriptions,pagination,setPage}) {
         <div>Plan</div>
         <div>Subscription</div>
         <div>Subscription Price</div>
-        <div>Renew date</div>
+        <div>Status</div>
         <div></div>
       </div>
       {/* Rows */}
@@ -39,18 +35,12 @@ export default function SubscriptionList({subscriptions,pagination,setPage}) {
             />
             <span className="truncate max-w-[120px]">{subscription?.user?.name}</span>
           </div>
-          <div>{subscription?.user?.role}</div>
+          <div>{formatStatus(subscription?.user?.role)}</div>
           <div className="truncate max-w-[110px]">{subscription?.sku}</div>
           <div>Monthly</div>
           <div>${subscription?.price}</div>
           <div>
-            <span
-              className={`rounded-full px-4 py-1 font-semibold text-xs capitalize ${badgeClass(
-                subscription?.status
-              )}`}
-            >
-              {subscription?.status}
-            </span>
+            <StatusBadge status={subscription?.status} />
           </div>
           <div>
             <button onClick={() => navigate(subscription?.user?.role === "tenant" ? `/tenants/${subscription?.user?._id}` : `/landlords/${subscription?.user?._id}`)} className="text-[#1569BF] underline font-medium text-xs">
@@ -59,6 +49,7 @@ export default function SubscriptionList({subscriptions,pagination,setPage}) {
           </div>
         </div>
       ))}
+      {subscriptions.length === 0 && <EmptyState filtered={filtered} />}
       <div className="flex justify-end my-4">
         <Pagination pagnition={pagination} setPageNo={setPage}/>
         </div>

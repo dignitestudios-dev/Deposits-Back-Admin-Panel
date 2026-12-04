@@ -3,6 +3,7 @@ import { FiEdit } from "react-icons/fi";
 import { useNavigate } from "react-router";
 import { dateFormate } from "../../../lib/helpers";
 import Pagination from "../../global/Pagination";
+import EmptyState from "../../global/EmptyState";
 
 const badgeClass = (status) => {
   if (status === "Paid") return "bg-green-100 text-green-700";
@@ -11,7 +12,7 @@ const badgeClass = (status) => {
   return "bg-gray-200 text-gray-700";
 };
 
-export default function PropertiesList({properties,pagination,setPage}) {
+export default function PropertiesList({properties,pagination,setPage,filtered}) {
   const navigate = useNavigate();
   return (
     <div className="  overflow-hidden">
@@ -57,6 +58,7 @@ export default function PropertiesList({properties,pagination,setPage}) {
         <div>{property.status}</div>
       </div>
     ))}
+    {properties.length === 0 && <EmptyState filtered={filtered} />}
     <div className="flex justify-end">
       <Pagination pagnition={pagination} setPageNo={setPage}/>
     </div>

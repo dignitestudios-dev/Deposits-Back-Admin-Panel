@@ -7,13 +7,14 @@ import { AiOutlineLink } from "react-icons/ai";
 import { pdf } from "../../../assets/export";
 import axios from "../../../axios";
 import { SuccessToast } from "../../global/Toaster";
+import { processError } from "../../../lib/utils";
 import Pagination from "../../global/Pagination";
 export default function UploadDocList({documentList,getDocumentList,pagination,setPageNo}) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedText, setSelectedText] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
-    const [selectedDocumentId, setSelectedDocumentId] = useState(null);
+    const [selectedDocument, setSelectedDocument] = useState(null);
     const [isOpen, setIsOpen] = useState(false);
    
     const openModal = (text) => {
@@ -28,15 +29,15 @@ export default function UploadDocList({documentList,getDocumentList,pagination,s
     const handleDelete = async () => {
       setIsLoading(true)
         try {
-        const response = await axios.delete(`/admin/deleteDoc/${selectedDocumentId}`);
+        const response = await axios.delete(`/admin/deleteDoc/${selectedDocument?._id}`);
         if (response.status === 201 ) {
           SuccessToast("Document deleted successfully");
           setIsOpen(false);
-          setSelectedDocumentId(null);
+          setSelectedDocument(null);
           getDocumentList();
         }
       } catch (error) {
-        console.error("Error deleting document:", error);
+        processError(error);
       }finally{
         setIsLoading(false)
         }
@@ -114,19 +115,28 @@ export default function UploadDocList({documentList,getDocumentList,pagination,s
 
         </div>
         <div
-          onClick={() => {setIsOpen(!isOpen) ; setSelectedDocumentId(doc._id)}}
+          onClick={() => {setSelectedDocument(doc); setIsOpen(true)}}
           className=" cursor-pointer text-[#DC1D00] font-medium text-xs"
         >
           Delete
         </div>
       </div>
 ))}
-            <DeleteModal isOpen={isOpen} onClose={() => setIsOpen(false)} onDelete={()=>handleDelete()} loading={isLoading}/>
+            <DeleteModal
+              isOpen={isOpen}
+              onClose={() => setIsOpen(false)}
+              onDelete={()=>handleDelete()}
+              loading={isLoading}
+              title="Delete Document"
+              description={`Are you sure you want to delete "${selectedDocument?.title || "this document"}"${selectedDocument?.type ? ` (${selectedDocument.type})` : ""}? This action cannot be undone.`}
+            />
             {isModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white rounded-lg shadow-lg p-6 max-w-lg w-full">
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 px-4">
+          <div className="bg-white rounded-lg shadow-lg p-6 max-w-lg w-full max-h-[85vh] flex flex-col">
             <h2 className="text-lg font-semibold mb-4">Document Text</h2>
-            <p className="text-gray-700 whitespace-pre-line">{selectedText}</p>
+            <div className="overflow-y-auto min-h-0">
+              <p className="text-gray-700 whitespace-pre-wrap break-words">{selectedText}</p>
+            </div>
             <div className="flex justify-end mt-4">
               <button
                 onClick={closeModal}

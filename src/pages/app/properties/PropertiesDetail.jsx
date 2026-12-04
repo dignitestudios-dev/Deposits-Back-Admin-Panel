@@ -9,24 +9,27 @@ import { useParams } from "react-router";
 import { useEffect } from "react";
 import axios from "../../../axios";
 import { useState } from "react";
-import { CiGlass } from "react-icons/ci";
 import { SuccessToast } from "../../../components/global/Toaster";
+import { processError } from "../../../lib/utils";
 export default function PropertiesDetail() {
     const {id} = useParams()
     const [property,setProperty]=useState({})
     const [loading,setLoading]=useState(false)
-    const [reviews ,setReviews ] = useState([])
+    const [rating ,setRating ] = useState({})
     const [isOpen, setIsOpen] = useState(false);
     const [deleteModalIsOpen, setDeleteModalIsOpen] = useState(false);
     const getproperty=async()=>{
         try {
             setLoading(true)
             const response=await axios.get(`/admin/property/${id}`)
-            setProperty(response?.data?.data.property)
-            setReviews(response?.data?.data)
-            setLoading(false)
+            setProperty(response?.data?.data?.property || {})
+            setRating({
+                avgRating: response?.data?.data?.avgRating,
+                reviewCount: response?.data?.data?.reviewCount,
+            })
         } catch (error) {
-            console.log(error)
+            processError(error)
+        } finally {
             setLoading(false)
         }
     }
@@ -46,11 +49,11 @@ export default function PropertiesDetail() {
             setDesc("")
           }
         } catch (error) {
-          console.log(error)
+          processError(error)
           setLoading(false)
         }
       }
-      const unblockProperty=async(id , type)=>{
+      const unblockProperty=async(id)=>{
         try {
           setLoading(true)
           const response=await axios.post(`/admin/block/${id}`,{
@@ -58,14 +61,14 @@ export default function PropertiesDetail() {
             type:"property"
           })
           if (response?.data?.success) {
-            SuccessToast(`${type} unblocked successfully`)
+            SuccessToast("Property unblocked successfully")
             setLoading(false)
             setIsOpen(false)
             getproperty()
             setDeleteModalIsOpen(false)
           }
         } catch (error) {
-          console.log(error)
+          processError(error)
           setLoading(false)
         }
       }
@@ -73,17 +76,16 @@ export default function PropertiesDetail() {
     useEffect(() => {
         getproperty()
     }, [id])
-    console.log(reviews,"reviews")
     return (
         <div>
             <BackBar/>
             <div className="flex gap-4 ">
             <div className="w-[80%]">
-            <About property={property} blockProperty={blockProperty} isOpen={isOpen} setIsOpen={setIsOpen} unblockProperty={unblockProperty} deleteModalIsOpen={deleteModalIsOpen} setDeleteModalIsOpen={setDeleteModalIsOpen}/>
-            <RentHistory/>
+            <About property={property} blockProperty={blockProperty} isOpen={isOpen} setIsOpen={setIsOpen} unblockProperty={unblockProperty} deleteModalIsOpen={deleteModalIsOpen} setDeleteModalIsOpen={setDeleteModalIsOpen} loading={loading}/>
+            <RentHistory propertyId={id}/>
             </div>
             <div className="w-[40%] pt-4">
-                <Reviews reviews={reviews}/>
+                <Reviews avgRating={rating.avgRating} reviewCount={rating.reviewCount} landlordId={property?.landlord?._id}/>
                 {property?.tenant && <TenantAgreements property={property} />}
                
                {property?.landlord && <LandlordAgreements property={property}/>}

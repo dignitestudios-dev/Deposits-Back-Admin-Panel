@@ -6,7 +6,8 @@ import { useFormik } from "formik";
 
 import axios from "../../../axios";
 import { notificationValues } from "../../../init/app/App";
-import { notificationSchema } from "../../../schema/app/AppSchema";
+import { notificationSchema, NOTIFICATION_TITLE_MAX, NOTIFICATION_DETAIL_MAX } from "../../../schema/app/AppSchema";
+import { processError } from "../../../lib/utils";
 import { TbLoaderQuarter } from "react-icons/tb";
 Modal.setAppElement("#root"); // make sure your app root id is 'root'
 
@@ -15,7 +16,7 @@ export default function CreateNotification({ isOpen, onClose ,getNotificationLis
   
   const [isLoading, setIsLoading] = useState(false);
   
-  const { values, handleBlur, handleChange, handleSubmit, errors, touched } =
+  const { values, handleBlur, handleChange, handleSubmit, errors, touched, resetForm } =
   useFormik({
     initialValues: notificationValues,
     validationSchema: notificationSchema,
@@ -24,34 +25,41 @@ export default function CreateNotification({ isOpen, onClose ,getNotificationLis
     onSubmit: async (values, action) => {
       setIsLoading(true);
       
-      const data = { title: values.title, description: values.detail , target: tab}; 
+      const data = { title: values.title.trim(), description: values.detail.trim(), target: tab };
       try {
         const response = await axios.post(`/admin/notifications`, data);
         if (response.status === 200) {
           action.resetForm(); // Reset the form
-          onClose();
+          setTab("landlord");
+          onClose(false);
          SuccessToast('Notification created successfully');
           getNotificationList()
         }
       } catch (error) {
-        console.error("Error creating notification:", error);
-        
+        processError(error);
       } finally {
         setIsLoading(false);
       }
     },
   });
+  // Closing the popup (X, Cancel, outside click) discards what was typed.
+  const handleClose = () => {
+    resetForm();
+    setTab("landlord");
+    onClose(false);
+  };
+
   return (
-    
     <Modal
       isOpen={isOpen}
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
       overlayClassName="fixed inset-0 bg-black/30 flex items-center justify-center z-50"
       className="bg-white rounded-2xl shadow-xl w-full max-w-[520px] p-6 outline-none relative"
     >
       {/* Close Button */}
       <button
-        onClick={() => onClose(!isOpen)}
+        type="button"
+        onClick={handleClose}
         className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl"
       >
         <FiX />
@@ -70,7 +78,13 @@ export default function CreateNotification({ isOpen, onClose ,getNotificationLis
         onBlur={handleBlur}
         id="title" 
         className="bg-[#F6F6F6] w-full outline-none rounded-[6px] px-4 py-3 text-[14px] font-[400] text-[#181818]" 
-        value={values.title}/>
+        value={values.title}
+        maxLength={NOTIFICATION_TITLE_MAX}
+        placeholder="Enter notification title"/>
+        <div className="flex justify-between text-[12px] mt-1">
+          <span className="text-[#FF3B30]">{touched.title && errors.title}</span>
+          <span className="text-[#181818] font-[400]">{values.title.length}/{NOTIFICATION_TITLE_MAX}</span>
+        </div>
       </div>
 
       {/* Send To Tabs */}
@@ -78,6 +92,7 @@ export default function CreateNotification({ isOpen, onClose ,getNotificationLis
         <label className="block font-semibold text-[14px] mb-1">Send To</label>
         <div className="flex gap-2">
           <button
+            type="button"
             className={`flex-1 py-2 rounded-[8px] font-[400] text-[14px] transition ${
               tab === "landlord"
                 ? "bg-gradient-to-t from-[#003897] to-[#0151DA] text-white"
@@ -88,6 +103,7 @@ export default function CreateNotification({ isOpen, onClose ,getNotificationLis
             Landlord
           </button>
           <button
+            type="button"
             className={`flex-1 py-2 rounded-[8px] font-[400] text-[14px] transition ${
               tab === "tenant"
                 ? "bg-gradient-to-t from-[#003897] to-[#0151DA] text-white"
@@ -106,32 +122,37 @@ export default function CreateNotification({ isOpen, onClose ,getNotificationLis
         <textarea
           className="w-full bg-[#F6F6F6] rounded-[8px] px-4 py-3 text-[15px] font-normal outline-none resize-none min-h-[70px] max-h-[120px]"
           placeholder="Description here"
-          maxLength={1000}
+          maxLength={NOTIFICATION_DETAIL_MAX}
           name="detail"
           onBlur={handleBlur}
           id="detail"
           value={values.detail}
           onChange={handleChange}
         />
-        <div className="text-right text-[12px] text-[#181818] font-[400]">{values.detail.length}/1000</div>
+        <div className="flex justify-between text-[12px] mt-1">
+          <span className="text-[#FF3B30]">{touched.detail && errors.detail}</span>
+          <span className="text-[#181818] font-[400]">{values.detail.length}/{NOTIFICATION_DETAIL_MAX}</span>
+        </div>
       </div>
 
       {/* Actions */}
       <div className="flex justify-end gap-2 mt-2">
         <button
+          type="button"
           className="px-6 py-2 rounded-full bg-white border border-[#E6E6E6] text-[#181818] font-medium"
-          onClick={onClose}
+          onClick={handleClose}
         >
           Cancel
         </button>
         {isLoading ? <button
+          type="button"
+          disabled
           className="px-8 py-2 rounded-full bg-[#181818] text-white font-medium cursor-not-allowed justify-center items-center"
-          onClick={onClose}
         >
           <TbLoaderQuarter size={25} className=" animate-spin justify-center items-center flex w-full" /> 
         </button> : <button
+          type="submit"
           className="px-8 py-2 rounded-full bg-[#181818] text-white font-medium"
-          onClick={onClose}
         >
           Send
         </button>

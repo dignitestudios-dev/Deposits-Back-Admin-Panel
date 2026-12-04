@@ -1,56 +1,71 @@
-import BlockDeletedModal from "../../../components/app/block/BlockDeletedModal";
 import BlockFilter from "../../../components/app/block/BlockFilter";
 import BlockList from "../../../components/app/block/BlockList";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import axios from "../../../axios";
-import { useEffect } from "react";
 import { SuccessToast } from "../../../components/global/Toaster";
+import { processError } from "../../../lib/utils";
+import { formatStatus, NO_DATE_RANGE } from "../../../lib/helpers";
 
 export default function Block() {
     const [block , setBlock] = useState([]);
     const [pagination, setPagination] = useState({});
     const [type, setType] = useState("landlord");
-    const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
-    const [loading,setloading]=useState(false)
+    const [search, setSearch] = useState("");
+    const [dateRange, setDateRange] = useState(NO_DATE_RANGE);
+    const [unblocking,setUnblocking]=useState(false)
     const [deleteModalIsOpen, setDeleteModalIsOpen] = useState(false);
-    const getUsers=async()=>{
+
+    // Switching tab starts again from page 1.
+    const handleType=(value)=>{ setType(value); setPage(1) }
+    // A new search or date range also starts again from page 1.
+    const handleSearch=(value)=>{ setSearch(value); setPage(1) }
+    const handleDateRange=(value)=>{ setDateRange(value); setPage(1) }
+
+    const getUsers=useCallback(async()=>{
         try {
-          setloading(true)
-          const response=await axios.get(`/admin/block?page=${page}&limit=10&type=${type}`)
-          setBlock(response?.data?.data)
-          setPagination(response?.data?.pagination)
-          setloading(false)
+          const response=await axios.get("/admin/block",{ params:{
+            page,
+            limit:10,
+            type,
+            search:search||undefined,
+            startDate:dateRange.startDate||undefined,
+            endDate:dateRange.endDate?`${dateRange.endDate}T23:59:59.999`:undefined,
+          } })
+          setBlock(response?.data?.data || [])
+          setPagination(response?.data?.pagination || {})
         } catch (error) {
-          console.log(error)
-          setloading(false)
-                }
-      }
-      const unblock=async(id , type)=>{
+          processError(error)
+        }
+    },[page,type,search,dateRange])
+
+    const unblock=async(id , blockType)=>{
         try {
-          setloading(true)
+          setUnblocking(true)
           const response=await axios.post(`/admin/block/${id}`,{
             isBlocked:false,
-            type:type
+            type:blockType
           })
           if (response?.data?.success) {
-            SuccessToast(`${type} unblocked successfully`)
-            setloading(false)
+            SuccessToast(`${formatStatus(blockType)} unblocked successfully`)
             setDeleteModalIsOpen(false)
             getUsers()
           }
         } catch (error) {
-          console.log(error)
-          setloading(false)
+          processError(error)
+        } finally {
+          setUnblocking(false)
         }
-      }
-      useEffect(() => {
+    }
+
+    useEffect(() => {
         getUsers()
-      }, [type,page,search])
+    }, [getUsers])
+
     return (
         <div className="bg-white rounded-[10px] p-6 space-y-6">
-            <BlockFilter setSearch={setSearch}/>
-            <BlockList blockUser={block} pagination={pagination} setPage={setPage} setType={setType} deleteModalIsOpen={deleteModalIsOpen} setDeleteModalIsOpen={setDeleteModalIsOpen} unblock={unblock}/>
+            <BlockFilter setSearch={handleSearch} dateRange={dateRange} setDateRange={handleDateRange} />
+            <BlockList blockUser={block} pagination={pagination} setPage={setPage} type={type} setType={handleType} deleteModalIsOpen={deleteModalIsOpen} setDeleteModalIsOpen={setDeleteModalIsOpen} unblock={unblock} unblocking={unblocking} filtered={Boolean(search||dateRange.startDate||dateRange.endDate)}/>
           
         </div>
     );

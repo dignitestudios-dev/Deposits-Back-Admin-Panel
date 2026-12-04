@@ -1,4 +1,5 @@
 import { FiMail, FiPhone, FiGift } from "react-icons/fi";
+import StatusBadge from "../../global/StatusBadge";
 
 export default function TenantContact({tenant}) {
   return (
@@ -49,10 +50,10 @@ export default function TenantContact({tenant}) {
             <div className="w-7 h-7 flex items-center justify-center rounded bg-[#E8F0FE]">
               <FiGift className="text-[#1569BF]" size={22} />
             </div>
-            <span className="font-semibold text-[16px]">{tenant.subscriptionProduct}</span>
-            
+            <span className="font-semibold text-[16px]">{tenant.subscriptionProduct || "No Subscription"}</span>
+            {tenant.subscriptionProduct && <StatusBadge status={tenant.subscriptionStatus} />}
           </div>
-          <span className="font-bold text-[24px] text-[#181818]">${tenant.currentSubPrice||"--"}</span>
+          {tenant.subscriptionProduct && <span className="font-bold text-[24px] text-[#181818]">${tenant.currentSubPrice||"--"}</span>}
         </div>
       </div>
     </div>

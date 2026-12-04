@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { landlordpic } from "../../../assets/export";
 import BlockModal from "../block/BlockModal";
+import BlockDeletedModal from "../block/BlockDeletedModal";
 
-export default function HeaderDetail({tenant , blockTenant , isOpen , setIsOpen}) {
-  
- console.log(tenant,"tenant")
+export default function HeaderDetail({tenant , blockTenant , isOpen , setIsOpen , unblockOpen , setUnblockOpen , unblockTenant , actionLoading}) {
   return (
     <div className=" pb-28 bg-white rounded-[8px] p-4">
       <div className="w-full   flex items-center  relative ">
@@ -25,12 +24,19 @@ export default function HeaderDetail({tenant , blockTenant , isOpen , setIsOpen}
               </span>
             </p>
           </div>
-          {tenant?.isBlocked === true ? <button onClick={() => setIsOpen(!isOpen)} className="text-[#FFF] bg-[#DC1D00] px-8 py-2 rounded-[40px] mt-12 border-[1px] border-[#E3DBDB]">Remove from Block list</button> : <button onClick={() => setIsOpen(!isOpen)} className="text-[#DC1D00] px-8 py-2 rounded-[40px] mt-12 border-[1px] border-[#E3DBDB]">Add to Block list</button>}
+          {tenant?.isBlocked === true ? <button onClick={() => setUnblockOpen(true)} className="text-[#FFF] bg-[#DC1D00] px-8 py-2 rounded-[40px] mt-12 border-[1px] border-[#E3DBDB]">Remove from Block list</button> : <button onClick={() => setIsOpen(!isOpen)} className="text-[#DC1D00] px-8 py-2 rounded-[40px] mt-12 border-[1px] border-[#E3DBDB]">Add to Block list</button>}
 
 
         </div>
       </div>
-      <BlockModal isOpen={isOpen} onClose={() => setIsOpen(!isOpen)} block={blockTenant}  user={tenant}/>
+      <BlockModal isOpen={isOpen} onClose={() => setIsOpen(!isOpen)} block={blockTenant}  user={tenant} role="Tenant" loading={actionLoading}/>
+      <BlockDeletedModal
+        isOpen={unblockOpen}
+        onClose={() => setUnblockOpen(false)}
+        userInfo={{ _id: tenant?._id, type: "tenant", user: { _id: tenant?._id, name: tenant?.name, profilePicture: tenant?.profilePicture } }}
+        unblock={unblockTenant}
+        loading={actionLoading}
+      />
     </div>
   );
 }

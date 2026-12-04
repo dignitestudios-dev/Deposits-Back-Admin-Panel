@@ -2,21 +2,16 @@ import React from "react";
 import { useNavigate } from "react-router";
 import { dateFormate } from "../../../lib/helpers";
 import Pagination from "../../global/Pagination";
+import EmptyState from "../../global/EmptyState";
+import StatusBadge from "../../global/StatusBadge";
 
-
-const badgeClass = (status) => {
-  if (status === "Active") return "bg-green-100 text-green-700";
-  if (status === "Inactive") return "bg-red-100 text-red-600";
-  return "bg-gray-200 text-gray-700";
-};
-
-export default function TenantLists({data,pagination,setPage}) {
+export default function TenantLists({data,pagination,setPage,filtered}) {
  
   const navigate = useNavigate();
   return (
     <div className="bg-white  ">
       {/* Header */}
-      <div className="grid grid-cols-7 font-[400] bg-gray-50 py-4 px-2 rounded-[10px] text-[14px] text-gray-700">
+      <div className="grid grid-cols-6 font-[400] bg-gray-50 py-4 px-2 rounded-[10px] text-[14px] text-gray-700">
         <div className="pl-2">Tenant Name</div>
         <div>Onboard Date</div>
        
@@ -29,7 +24,7 @@ export default function TenantLists({data,pagination,setPage}) {
       {data.map((tenant, idx) => (
         <div
           key={idx}
-          className={`grid grid-cols-7 items-center py-4 px-2 text-sm border-b overflow-y-auto`}
+          className={`grid grid-cols-6 items-center py-4 px-2 text-sm border-b overflow-y-auto`}
         >
           <div className="flex items-center gap-2 pl-2">
             <img
@@ -44,13 +39,7 @@ export default function TenantLists({data,pagination,setPage}) {
           <div className="truncate max-w-[110px]">Monthly</div>
           <div>${tenant.currentSubPrice||"--"}</div>
           <div>
-            <span
-              className={`rounded-full px-4 py-1 font-semibold text-xs ${badgeClass(
-                tenant.status
-              )}`}
-            >
-              {tenant.status}
-            </span>
+            <StatusBadge status={tenant.status} />
           </div>
           <div onClick={() => navigate(`/tenants/${tenant._id}`)} className="text-[#1569BF] cursor-pointer underline font-medium text-xs">
             
@@ -59,6 +48,7 @@ export default function TenantLists({data,pagination,setPage}) {
           </div>
         </div>
       ))}
+      {data.length === 0 && <EmptyState filtered={filtered} />}
       <div className="flex justify-end my-4">
             <Pagination pagnition={pagination} setPageNo={setPage}/>
           </div>

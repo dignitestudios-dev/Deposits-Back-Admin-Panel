@@ -1,12 +1,10 @@
-import { useState } from "react";
-import FilterToolBar from "./FilterToolBar";
-
-
 import { useNavigate } from "react-router";
 import { dateFormate } from "../../../lib/helpers";
-export default function Tenant({data}) {
+import Pagination from "../../global/Pagination";
+import EmptyState from "../../global/EmptyState";
+import StatusBadge from "../../global/StatusBadge";
+export default function Tenant({data,pagination,setPage,filtered}) {
       const navigate = useNavigate();  
-    console.log(data,"tenant")
     return (
         <div >
       <div className=" rounded-[16px] overflow-x-auto p-0 mt-6">
@@ -44,13 +42,7 @@ export default function Tenant({data}) {
                     <div>${tenant.price||"--"}</div>
                     <div className="truncate max-w-[105px]">${tenant.totalSpent||"--"}</div>
                     <div>
-                    <span
-          className={`px-4 py-1 rounded-full text-[13px] font-medium
-            ${tenant.subscriptionStatus === "active" ? "bg-[#E8FFF3] text-[#4CD964]" : ""}
-            ${tenant.subscriptionStatus === "cancelled" ? "bg-[#FFE8E8] text-[#FF3B30]" : ""}`}
-        >
-          {tenant.subscriptionStatus||"--"}
-        </span>
+                    <StatusBadge status={tenant.subscriptionStatus} palette="dashboard" />
                     </div>
                     <div  onClick={() => navigate(`/tenants/${tenant._id}`,{state:{tenant}})} className=" cursor-pointer text-[#1569BF] font-medium text-[13px] underline">
                     
@@ -60,6 +52,10 @@ export default function Tenant({data}) {
                     </div>
                   </div>
                 ))}
+        {data.length === 0 && <EmptyState filtered={filtered} />}
+      </div>
+      <div className="flex justify-end my-4">
+        <Pagination pagnition={pagination} setPageNo={setPage}/>
       </div>
       </div>
     );

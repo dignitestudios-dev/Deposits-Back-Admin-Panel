@@ -4,12 +4,19 @@ import { FiX, FiTrash2 } from "react-icons/fi";
 import { TbLoaderQuarter } from "react-icons/tb";
 Modal.setAppElement("#root"); // Make sure your app root id is 'root'
 
-export default function DeleteModal({ isOpen, onClose, onDelete ,loading }) {
+export default function DeleteModal({
+  isOpen,
+  onClose,
+  onDelete,
+  loading,
+  title = "Delete Notification",
+  description = "Are you sure you want to delete this notification? This action cannot be undone.",
+}) {
   return (
     <Modal
       isOpen={isOpen}
       onRequestClose={onClose}
-      overlayClassName="fixed inset-0 bg-black/30 flex items-center justify-center z-50"
+      overlayClassName="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4"
       className="bg-white rounded-2xl shadow-xl w-full max-w-xs p-6 outline-none relative"
     >
       {/* Close Button */}
@@ -28,11 +35,11 @@ export default function DeleteModal({ isOpen, onClose, onDelete ,loading }) {
       </div> 
 
       {/* Title */}
-      <div className="text-center font-semibold text-lg mb-2">Delete Data</div>
+      <div className="text-center font-semibold text-lg mb-2 break-words">{title}</div>
 
       {/* Description */}
-      <div className="text-center text-[13px] text-[#181818] mb-6">
-        Lorem Et Ultricies Tincidunt Lacinia Maecenas Erat. Non Lacus At Eget Auctor Ultrices Volutpat Vitae Vestibulum.
+      <div className="text-center text-[13px] text-[#181818] mb-6 break-words">
+        {description}
       </div>
 
       {/* Actions */}

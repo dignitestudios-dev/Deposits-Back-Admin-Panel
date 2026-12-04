@@ -1,11 +1,10 @@
-import { FiSearch } from "react-icons/fi";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { useState } from "react";
+import SearchInput from "../../global/SearchInput";
 
-export default function Filter({type,setType,status,setStatus,setSearch}) {
+export default function Filter({type,setType,status,setStatus,setSearch,sortBy,setSortBy}) {
   
   const [propertyType, setPropertyType] = useState("All");
-  const [date, setDate] = useState("Date");
   const [openDropdown, setOpenDropdown] = useState(null);
 
   return (
@@ -16,16 +15,7 @@ export default function Filter({type,setType,status,setStatus,setSearch}) {
       </div>
    <div className="flex items-center gap-2">
       {/* Search */}
-      <div className="flex items-center bg-[#F6F6F6] rounded-full px-4 py-2 w-[180px] h-10">
-        <FiSearch className="text-[#BDBDBD] mr-2" size={18} />
-        <input
-          type="text"
-          placeholder="Search"
-          className="bg-transparent outline-none text-[16px] w-full font-[400]"
-          
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <SearchInput onSearch={setSearch} />
       {/* Rent Status Dropdown */}
       <div className="relative">
         <button
@@ -114,7 +104,7 @@ export default function Filter({type,setType,status,setStatus,setSearch}) {
           className="flex items-center bg-white border border-[#E4E4E4] rounded-full px-6 h-10 text-[16px] font-[300]"
           onClick={() => setOpenDropdown(openDropdown === "date" ? null : "date")}
         >
-          {date}
+          {sortBy}
           <IoMdArrowDropdown size={20} className="ml-1" />
         </button>
         {openDropdown === "date" && (
@@ -124,7 +114,7 @@ export default function Filter({type,setType,status,setStatus,setSearch}) {
                 key={option}
                 className="px-4 py-2 cursor-pointer hover:bg-gray-100"
                 onClick={() => {
-                  setDate(option);
+                  setSortBy(option);
                   setOpenDropdown(null);
                 }}
               >

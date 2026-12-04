@@ -1,9 +1,8 @@
-import { FiSearch } from "react-icons/fi";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { useState } from "react";
+import SearchInput from "../../global/SearchInput";
 
-export default function Filter({name,setSearch,setFilter}) {
-  const [date, setDate] = useState("newest");
+export default function Filter({name,setSearch,filter,setFilter}) {
   const [openDropdown, setOpenDropdown] = useState(null);
 
   return (
@@ -14,15 +13,7 @@ export default function Filter({name,setSearch,setFilter}) {
       </div>
    <div className="flex items-center gap-2">
       {/* Search */}
-      <div className="flex items-center bg-[#F6F6F6] rounded-full px-4 py-2 w-[180px] h-10">
-        <FiSearch className="text-[#BDBDBD] mr-2" size={18} />
-        <input
-          type="text"
-          placeholder="Search"
-          className="bg-transparent outline-none text-[16px] w-full font-[400]"
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <SearchInput onSearch={setSearch} />
       
      
       {/* Date Dropdown */}
@@ -31,7 +22,7 @@ export default function Filter({name,setSearch,setFilter}) {
           className="flex items-center bg-white border border-[#E4E4E4] rounded-full px-6 h-10 text-[16px] font-[300]"
           onClick={() => setOpenDropdown(openDropdown === "date" ? null : "date")}
         >
-          {date}
+          {filter}
           <IoMdArrowDropdown size={20} className="ml-1" />
         </button>
         {openDropdown === "date" && (
@@ -41,7 +32,6 @@ export default function Filter({name,setSearch,setFilter}) {
                 key={option}
                 className="px-4 py-2 cursor-pointer hover:bg-gray-100"
                 onClick={() => {
-                  setDate(option);
                   setOpenDropdown(null);
                   setFilter(option)
                 }}

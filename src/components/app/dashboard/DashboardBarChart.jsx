@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { FaRegCalendarAlt } from "react-icons/fa";
 import {
   Chart as ChartJS,
@@ -10,109 +10,125 @@ import {
   Legend,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
+import axios from "../../../axios";
+import { getYearRanges } from "../../../lib/helpers";
 
 // Register components
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
-const years = [
-  { label: "2022 - 2023", value: "2022-2023" },
-  { label: "2023 - 2024", value: "2023-2024" },
-  { label: "2024 - 2025", value: "2024-2025" },
-];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const years = getYearRanges();
+const EMPTY_VALUES = MONTHS.map(() => 0);
 
-const months = (count) => {
-  const all = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return all.slice(0, count);
+const options = {
+  responsive: true,
+  plugins: {
+    legend: {
+      display: false,
+    },
+    title: {
+      display: false,
+      text: "",
+    },
+    tooltip: {
+      enabled: false, // disables tooltip on hover
+    },
+  },
+  hover: {
+    mode: null, // disables hover interaction
+  },
+  scales: {
+    x: {
+      grid: {
+        display: false,
+      },
+      ticks: {
+        font: {
+          size: 14,
+        },
+      },
+      barPercentage: 0,
+      categoryPercentage: 0,
+    },
+    y: {
+      beginAtZero: true,
+      ticks: {
+        font: { size: 14 },
+      },
+      grid: {
+        display: false,
+      },
+    },
+  },
 };
 
-const getRandomNumbers = ({ count, min, max }) => {
-  return Array.from({ length: count }, () =>
-    Math.floor(Math.random() * (max - min + 1)) + min
-  );
-};
-
+// The chart has its own year filter and loads its own data, so the dashboard
+// filter, the Landlord/Tenant tabs and the table never change it.
 const BarChart = () => {
-  const [selectedYear, setSelectedYear] = useState(years[1].value); // default to 2023-2024
+  const [selectedYear, setSelectedYear] = useState(years[years.length - 1].value); // current year range
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const DATA_COUNT = 12;
-  const NUMBER_CFG = { count: DATA_COUNT, min: 0, max: 6 };
+  const [values, setValues] = useState(EMPTY_VALUES); // revenue per month, in thousands of dollars
+  const [status, setStatus] = useState("loading"); // loading | ready | unavailable
 
-  const labels = months(DATA_COUNT);
-  const values = getRandomNumbers(NUMBER_CFG);
-  const maxValue = Math.max(...values); // 🔍 find max value
-// const background = "linear-gradient"("180deg", "#003897 0%", "#0151DA 100%");
-//   // 🎨 color each bar: darkest for the max, lighter for others
-//   const backgroundColors = values.map((val) =>
-//     val === maxValue ? background : "#B2D3F2"
-//   );
-  // Calculate average#003897
-  // const average =
-  //   values.reduce((sum, value) => sum + value, 0) / values.length;
+  useEffect(() => {
+    let ignore = false;
+    const selected = years.find((y) => y.value === selectedYear);
 
-  const data = {
-    labels,
-    datasets: [
-      {
-        data: values,
-        borderRadius: 4,
-        borderSkipped: false,
-        backgroundColor: function(context) {
-          const chart = context.chart;
-          const { ctx, chartArea } = chart;
-  
-          if (!chartArea) return;
-  
-          const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-          gradient.addColorStop(1, "#003897");
-          gradient.addColorStop(0, "#0151DA");
-  
-          return values[context.dataIndex] === maxValue ? gradient : "#B2D3F2";
-        },
-      },
-    ],
-  };
+    const getRevenue = async () => {
+      try {
+        setStatus("loading");
+        const response = await axios.get("/admin/dashboard/revenue", {
+          params: { year: selected.year },
+        });
+        const months = response?.data?.data?.months || [];
+        const revenue = MONTHS.map(
+          (_, index) =>
+            Number(months.find((m) => m.month === index + 1)?.revenue || 0) / 1000
+        );
+        if (!ignore) {
+          setValues(revenue);
+          setStatus("ready");
+        }
+      } catch {
+        if (!ignore) {
+          setValues(EMPTY_VALUES);
+          setStatus("unavailable");
+        }
+      }
+    };
 
-  const options = {
-    responsive: true,
-    plugins: {
-      legend: {
-        display: false,
-      },
-      title: {
-        display: false,
-        text: "",
-      },
-      tooltip: {
-        enabled: false, // ❌ disables tooltip on hover
-      },
-    },
-    hover: {
-      mode: null, // ❌ disables hover interaction
-    },
-    scales: {
-      x: {
-        grid: {
-          display: false,
-        },
-        ticks: {
-          font: {
-            size: 14,
+    getRevenue();
+    return () => {
+      ignore = true;
+    };
+  }, [selectedYear]);
+
+  const data = useMemo(() => {
+    const maxValue = Math.max(...values);
+    return {
+      labels: MONTHS,
+      datasets: [
+        {
+          data: values,
+          borderRadius: 4,
+          borderSkipped: false,
+          // darkest gradient for the highest month, lighter for the others
+          backgroundColor: function (context) {
+            const chart = context.chart;
+            const { ctx, chartArea } = chart;
+
+            if (!chartArea) return;
+
+            const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+            gradient.addColorStop(1, "#003897");
+            gradient.addColorStop(0, "#0151DA");
+
+            return maxValue > 0 && values[context.dataIndex] === maxValue ? gradient : "#B2D3F2";
           },
         },
-        barPercentage: 0,
-        categoryPercentage: 0,
-      },
-      y: {
-        beginAtZero: true,
-        ticks: {
-          font: { size: 14 },
-        },
-        grid: {
-          display: false,
-        },
-      },
-    },
-  };
+      ],
+    };
+  }, [values]);
 
   return (
     <div className="w-full h-[420px] bg-white p-6 rounded-[8px]">
@@ -154,8 +170,15 @@ const BarChart = () => {
       </div>
       <div className="w-full">  
         <p className="text-[12px] font-[600] text-[#181818]">Revenue <span className=" font-[400]">(In Thousands $)</span></p>
-      <div className="  pt-2">
+      <div className="relative pt-2">
         <Bar data={data} options={options} className="!h-[300px] !w-[750px]"  />
+        {status !== "ready" && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <p className="text-[14px] text-[#565656] bg-white/80 px-4 py-2 rounded-full">
+              {status === "loading" ? "Loading revenue..." : "Revenue data is not available yet."}
+            </p>
+          </div>
+        )}
       </div>
       </div>
     </div>
@@ -163,4 +186,4 @@ const BarChart = () => {
 };
 
 
-export default BarChart;
+export default React.memo(BarChart);

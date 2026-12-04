@@ -2,53 +2,10 @@ import React from "react";
 import { useNavigate } from "react-router";
 import { dateFormate } from "../../../lib/helpers";
 import Pagination from "../../global/Pagination";
+import EmptyState from "../../global/EmptyState";
+import StatusBadge from "../../global/StatusBadge";
 
-const landlords = [
-  {
-    name: "Justin Timberlake",
-    avatar: "https://ui-avatars.com/api/?name=Justin+Timberlake",
-    onboardDate: "01-01-2025",
-    totalProperties: 54,
-    subscription: "Monthly",
-    price: "$49.99",
-    status: "Active",
-  },
-  {
-    name: "Justin Timberlake",
-    avatar: "https://ui-avatars.com/api/?name=Justin+Timberlake",
-    onboardDate: "01-01-2025",
-    totalProperties: 54,
-    subscription: "Monthly",
-    price: "$49.99",
-    status: "Inactive",
-  },
-  {
-    name: "Ariana Grande",
-    avatar: "https://ui-avatars.com/api/?name=Ariana+Grande",
-    onboardDate: "02-15-2025",
-    totalProperties: 32,
-    subscription: "Annual",
-    price: "$199.99",
-    status: "Active",
-  },
-  {
-    name: "Ed Sheeran",
-    avatar: "https://ui-avatars.com/api/?name=Ed+Sheeran",
-    onboardDate: "03-10-2025",
-    totalProperties: 40,
-    subscription: "Monthly",
-    price: "$29.99",
-    status: "Inactive",
-  },
-];
-
-const badgeClass = (status) => {
-  if (status === "Active") return "bg-green-100 text-green-700";
-  if (status === "Inactive") return "bg-red-100 text-red-600";
-  return "bg-gray-200 text-gray-700";
-};
-
-export default function LandLordList({data,pagination,setPage}) {
+export default function LandLordList({data,pagination,setPage,filtered}) {
   const navigate = useNavigate();
 
   return (
@@ -82,13 +39,7 @@ export default function LandLordList({data,pagination,setPage}) {
           <div>Monthly</div>
           <div>${landlord.currentSubPrice||"--"}</div>
           <div>
-            <span
-              className={`rounded-full px-4 py-1 font-semibold text-xs ${badgeClass(
-                landlord.status
-              )}`}
-            >
-              {landlord.status}
-            </span>
+            <StatusBadge status={landlord.status} />
           </div>
           <div onClick={() => navigate(`/landlords/${landlord._id}`,{state:{landlord}}) } className="text-[#1569BF] cursor-pointer underline font-medium text-xs">
             
@@ -97,6 +48,7 @@ export default function LandLordList({data,pagination,setPage}) {
           </div>
         </div>
       ))}
+      {data.length === 0 && <EmptyState filtered={filtered} />}
       <div className="flex justify-end my-4">
                   <Pagination pagnition={pagination} setPageNo={setPage}/>
                 </div>

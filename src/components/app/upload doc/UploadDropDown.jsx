@@ -4,9 +4,18 @@ import Modal from "react-modal";
 import { FiX, FiUpload } from "react-icons/fi";
 import { useFormik } from "formik";
 import axios from "../../../axios";
-import { SuccessToast } from "../../global/Toaster";
+import { SuccessToast, ErrorToast } from "../../global/Toaster";
 import { documentValues } from "../../../init/app/App";
-import { documentSchema } from "../../../schema/app/AppSchema";
+import {
+  documentSchema,
+  DOCUMENT_TITLE_MAX,
+  DOCUMENT_TEXT_MAX,
+  ICON_MAX_SIZE,
+  FILE_MAX_SIZE,
+  ICON_TYPES,
+  FILE_EXTENSIONS,
+} from "../../../schema/app/AppSchema";
+import { processError } from "../../../lib/utils";
 import { TbLoaderQuarter } from "react-icons/tb";
 
 // Make sure your app root id is 'root'
@@ -20,6 +29,7 @@ export default function UploadDropDown({
   getCategories,
 }) {
   const [isLoading, setIsLoading] = useState(false);
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
   const {
     values,
     handleBlur,
@@ -37,14 +47,14 @@ export default function UploadDropDown({
       setIsLoading(true);
       try {
         const formData = new FormData();
-        formData.append("title", values.title);
+        formData.append("title", values.title.trim());
         formData.append("type", values.category);
         formData.append("icon", values.icon);
         formData.append("state", values.state);
 
         if (isOpen === "file") formData.append("files", values.file);
         if (isOpen === "link") formData.append("formLink", values.link);
-        if (isOpen === "text") formData.append("text", values.text);
+        if (isOpen === "text") formData.append("text", values.text.trim());
 
         const response = await axios.post(`/admin/uploadLegalDocs`, formData);
         if (response.status === 201) {
@@ -53,31 +63,73 @@ export default function UploadDropDown({
           SuccessToast("Document uploaded successfully");
           getDocumentList();
         }
-        console.log("Response:", response);
       } catch (error) {
-        console.error("Error creating document:", error);
+        processError(error);
       } finally {
         setIsLoading(false);
       }
     },
   });
 
+  // Adds the typed category to the dropdown list. The documents table does not
+  // depend on categories, so it is not reloaded here.
   const addCategory = async () => {
+    const category = values.category.trim();
+    if (!category) {
+      ErrorToast("Type a category name first");
+      return;
+    }
+    if (categories?.some((item) => item.toLowerCase() === category.toLowerCase())) {
+      ErrorToast("This category already exists. Pick it from the list.");
+      return;
+    }
     try {
-      const response = await axios.post(`/laws/category`, {
-        category: values.category,
-      });
+      setIsAddingCategory(true);
+      const response = await axios.post(`/laws/category`, { category });
       if (response.status === 200) {
-        setFieldValue("category", values.category);
-        getCategories();
-        getDocumentList();
+        setFieldValue("category", category);
+        await getCategories();
+        SuccessToast("Category added successfully");
       }
     } catch (error) {
-      console.error("Error adding category:", error);
+      processError(error);
+    } finally {
+      setIsAddingCategory(false);
     }
   };
 
-  console.log(values.file, "errors");
+  // Rejects a file that is too big or has the wrong type, with a clear message.
+  const pickIcon = (event) => {
+    const file = event.currentTarget.files[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+    if (!ICON_TYPES.includes(file.type)) {
+      ErrorToast("Invalid image format. Use PNG, JPG, JPEG or SVG.");
+      return;
+    }
+    if (file.size > ICON_MAX_SIZE) {
+      ErrorToast("Icon is too large. The maximum size is 5 MB.");
+      return;
+    }
+    setFieldValue("icon", file);
+  };
+
+  const pickFile = (event) => {
+    const file = event.currentTarget.files[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+    const lowerName = file.name.toLowerCase();
+    if (!FILE_EXTENSIONS.some((extension) => lowerName.endsWith(extension))) {
+      ErrorToast("Invalid file format. Use PDF, DOC or DOCX.");
+      return;
+    }
+    if (file.size > FILE_MAX_SIZE) {
+      ErrorToast("File is too large. The maximum size is 10 MB.");
+      return;
+    }
+    setFieldValue("file", file);
+  };
+
   return (
     <Modal
       isOpen={isOpen}
@@ -111,9 +163,13 @@ export default function UploadDropDown({
             onChange={handleChange}
             onBlur={handleBlur}
             required
+            maxLength={DOCUMENT_TITLE_MAX}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Enter document title"
           />
+          <div className="text-right text-xs text-gray-500 mt-1">
+            {values.title.length}/{DOCUMENT_TITLE_MAX}
+          </div>
         </div>
 
         {/* Category */}
@@ -143,17 +199,24 @@ export default function UploadDropDown({
               onChange={handleChange}
               onBlur={handleBlur}
               name="category"
-              id="category"
+              id="newCategory"
+              maxLength={50}
+              placeholder="Category not in the list? Type a new one here, then click Add"
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             <button
               type="button"
               onClick={addCategory}
-              className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600"
+              disabled={isAddingCategory}
+              title="Adds the typed category to the list above"
+              className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Add
+              {isAddingCategory ? "Adding..." : "Add"}
             </button>
           </div>
+          <p className="text-xs text-gray-500">
+            Only use this if the category you need is missing from the dropdown.
+          </p>
         </div>
 
         {/* Upload Icon */}
@@ -171,12 +234,9 @@ export default function UploadDropDown({
                     type="file"
                     name="icon"
                     id="icon"
-                    accept="image/*"
+                    accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml"
                     className="sr-only"
-                    onChange={(e) => {
-                      const file = e.currentTarget.files[0];
-                      setFieldValue("icon", file);
-                    }}
+                    onChange={pickIcon}
                   />
                 </label>
                 <p className="pl-1">or drag and drop</p>
@@ -223,10 +283,7 @@ export default function UploadDropDown({
                       type="file"
                       name="file"
                       id="file"
-                      onChange={(e) => {
-                        const file = e.currentTarget.files[0];
-                        setFieldValue("file", file);
-                      }}
+                      onChange={pickFile}
                       onBlur={handleBlur}
                       className="sr-only"
                       accept=".pdf,.doc,.docx"
@@ -287,19 +344,23 @@ export default function UploadDropDown({
         {isOpen === "text" && (
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Subscription Price
+              Description
             </label>
             <textarea
-              type="text"
               name="text"
               id="text"
+              rows={6}
               value={values.text}
               onChange={handleChange}
               onBlur={handleBlur}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter subscription price"
+              maxLength={DOCUMENT_TEXT_MAX}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              placeholder="Enter the document description"
             />
+            <div className="text-right text-xs text-gray-500 mt-1">
+              {values.text.length}/{DOCUMENT_TEXT_MAX}
+            </div>
           </div>
         )}
 

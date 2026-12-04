@@ -1,8 +1,17 @@
 import { FaAngleRight, FaChevronLeft } from "react-icons/fa6";
 
 export default function Pagination({ pagnition, setPageNo }) {
-  const currentPage = pagnition?.page || pagnition?.currentPage || 1;
-  const totalPages = pagnition?.totalPages || 1;
+  const currentPage = Number(pagnition?.page || pagnition?.currentPage) || 1;
+  const totalPages = Number(pagnition?.totalPages) || 1;
+  const totalItems = pagnition?.totalItems ?? pagnition?.total;
+
+  // Nothing to page through when there are no records.
+  if (Number(totalItems) === 0 || Number(pagnition?.totalPages) === 0) {
+    return null;
+  }
+
+  const canGoBack = currentPage > 1;
+  const canGoNext = currentPage < totalPages;
 
   const getPagination = () => {
     const pages = [];
@@ -33,8 +42,8 @@ export default function Pagination({ pagnition, setPageNo }) {
       {/* Previous Button */}
       <button
         onClick={() => setPageNo(Math.max(currentPage - 1, 1))}
-        className="w-full p-3 text-base bg-transparent"
-        disabled={currentPage === 1}
+        className="w-full p-3 text-base bg-transparent disabled:opacity-40 disabled:cursor-not-allowed"
+        disabled={!canGoBack}
       >
         <FaChevronLeft color="#979797" />
       </button>
@@ -68,8 +77,8 @@ export default function Pagination({ pagnition, setPageNo }) {
       {/* Next Button */}
       <button
         onClick={() => setPageNo(Math.min(currentPage + 1, totalPages))}
-        className="w-full p-3 text-base bg-transparent"
-        disabled={currentPage === totalPages}
+        className="w-full p-3 text-base bg-transparent disabled:opacity-40 disabled:cursor-not-allowed"
+        disabled={!canGoNext}
       >
         <FaAngleRight color="#2F7EF7" />
       </button>
