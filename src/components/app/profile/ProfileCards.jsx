@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import { MdOutlineEmail } from "react-icons/md";
 import { RiMenu2Line } from "react-icons/ri";
 import { FiArrowRight } from "react-icons/fi";
@@ -8,63 +7,65 @@ import StatusBadge from "../../global/StatusBadge";
 import EmptyState from "../../global/EmptyState";
 import { dateFormate } from "../../../lib/helpers";
 import Pagination from "../../global/Pagination";
+import Avatar from "../../global/Avatar";
 
 export default function ProfileCards({ profile, pagination, setPage, loading, onReview, emptyMessage }) {
   const [selected, setSelected] = useState(null);
   return (
     <div className="space-y-4">
-      <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {profile.map((user) => (
-          <div
-            className="flex flex-col justify-center items-center gap-3 bg-white rounded-[10px] p-4 "
-            key={user._id}
-          >
-            <img
-              src={user?.profilePicture}
-              alt=""
-              className="w-[70px] h-[70px] rounded-full bg-slate-300 object-cover"
-            />
-            <p className="text-[16px] font-[500] text-[#181818] text-center break-words max-w-full">{user.name}</p>
-            <StatusBadge status={user.status} palette="dashboard" />
-            <div className="bg-[#F6F6F6] w-[250px] border border-[#E3DBDB] rounded-[8px]  px-2 py-4 space-y-4">
-              <div className="flex items-start  gap-2">
-                <MdOutlineEmail size={22} className="shrink-0" />
-                <p className="text-[16px] flex flex-col font-[500] text-[#181818] min-w-0">
+      <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        {loading &&
+          [...Array(8)].map((_, idx) => (
+            <div key={idx} className="card flex animate-pulse flex-col items-center gap-3 p-5">
+              <div className="h-[70px] w-[70px] rounded-full bg-ink-100" />
+              <div className="h-4 w-32 rounded bg-ink-100" />
+              <div className="h-5 w-20 rounded-full bg-ink-100" />
+              <div className="h-24 w-full rounded-xl bg-ink-50" />
+            </div>
+          ))}
+        {!loading && profile.map((user) => (
+          <div className="card flex flex-col items-center gap-3 p-5 transition-shadow hover:shadow-pop" key={user._id}>
+            <Avatar src={user?.profilePicture} name={user?.name} className="h-[70px] w-[70px]" />
+            <p className="max-w-full break-words text-center text-base font-semibold text-ink-900">{user.name}</p>
+            <StatusBadge status={user.status} />
+            <div className="w-full space-y-4 rounded-xl border border-ink-200 bg-ink-50 p-4">
+              <div className="flex items-start gap-2.5">
+                <MdOutlineEmail size={20} className="mt-0.5 shrink-0 text-ink-500" />
+                <p className="flex min-w-0 flex-col text-xs font-semibold uppercase tracking-wide text-ink-500">
                   Email
-                  <span className="text-[14px] font-[500] text-[#565656] break-all">
+                  <span className="mt-0.5 break-all text-sm font-medium normal-case tracking-normal text-ink-900">
                     {user.email}
                   </span>
                 </p>
               </div>
-              <div className="flex items-start  gap-2">
-                <RiMenu2Line size={22} />
-                <p className="text-[16px] flex flex-col font-[500] text-[#181818]">
+              <div className="flex items-start gap-2.5">
+                <RiMenu2Line size={20} className="mt-0.5 shrink-0 text-ink-500" />
+                <p className="flex flex-col text-xs font-semibold uppercase tracking-wide text-ink-500">
                   Last four digits of SSN
-                  <span className="text-[14px] font-[500] text-[#565656]">
+                  <span className="mt-0.5 text-sm font-medium normal-case tracking-normal text-ink-900">
                     {user.lastFourSSN || "--"}
                   </span>
                 </p>
               </div>
             </div>
-            <div className="flex items-start gap-16 p-2">
-              <p className="text-[13px] font-[300] text-[#565656]">
+            <div className="flex w-full items-center justify-between pt-1">
+              <p className="text-xs text-ink-500">
                 Joined on{" "}
-                <span className="text-[13px] font-[400] text-[#181818]">
-                {dateFormate(user.createdAt)}
-                </span>
+                <span className="font-medium text-ink-900">{dateFormate(user.createdAt)}</span>
               </p>
-              <button onClick={() => setSelected(user)} className=" text-[13px] flex items-center gap-2 font-[500] text-[#003897]">
-                View{" "}
-                <span>
-                  <FiArrowRight size={20} />
-                </span>
+              <button
+                type="button"
+                onClick={() => setSelected(user)}
+                className="flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-800"
+              >
+                View <FiArrowRight size={16} />
               </button>
             </div>
           </div>
         ))}
       </div>
       {!loading && profile.length === 0 && (
-        <div className="bg-white rounded-[10px]">
+        <div className="card">
           <EmptyState message={emptyMessage || "No profiles found in this tab."} />
         </div>
       )}
@@ -74,9 +75,9 @@ export default function ProfileCards({ profile, pagination, setPage, loading, on
         profile={selected}
         onReview={onReview}
       />
-      <div className="flex justify-end my-4">
-      <Pagination pagnition={pagination} setPageNo={setPage}/>
-    </div>
+      <div className="flex justify-end">
+        {!loading && <Pagination pagnition={pagination} setPageNo={setPage}/>}
+      </div>
     </div>
   );
 }

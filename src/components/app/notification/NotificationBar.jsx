@@ -1,11 +1,13 @@
-import React from "react";
 import { FiPlus } from "react-icons/fi";
 
 export default function NotificationBar({setModalIsOpen, modalIsOpen}) {
   return (
-    <div className="flex items-center justify-between bg-[#Ffff] border border-[#ECECEC] rounded-[10px] px-4 py-3 mb-4">
-      <span className="font-semibold text-[15px] text-[#181818]">Push Notification</span>
-      <button onClick={() => setModalIsOpen(!modalIsOpen)} className="flex items-center gap-2 bg-[#181818] text-white rounded-full px-5 py-2 font-[500] text-[14px] hover:bg-[#222] transition-all">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 className="page-title">Push Notification</h2>
+        <p className="mt-0.5 text-sm text-ink-500">Send updates to landlords or tenants.</p>
+      </div>
+      <button type="button" onClick={() => setModalIsOpen(!modalIsOpen)} className="btn-primary">
         <FiPlus size={16} />
         Notification
       </button>

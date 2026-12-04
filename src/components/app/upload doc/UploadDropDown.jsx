@@ -134,25 +134,25 @@ export default function UploadDropDown({
     <Modal
       isOpen={isOpen}
       onRequestClose={onClose}
-      overlayClassName="fixed inset-0 bg-black/30 flex items-center justify-center z-50"
-      className="bg-white h-[600px] overflow-auto rounded-2xl shadow-xl w-full max-w-2xl p-6 outline-none relative"
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 p-4 backdrop-blur-[2px]"
+      className="relative max-h-[92vh] w-full max-w-2xl animate-rise-in overflow-y-auto rounded-2xl bg-white p-6 shadow-pop outline-none"
     >
       {/* Close Button */}
       <button
         onClick={onClose}
-        className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl"
+        className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-ink-500 hover:bg-ink-100"
       >
         <FiX />
       </button>
 
       {/* Title */}
-      <h2 className="text-xl font-semibold mb-6">Upload New Document</h2>
+      <h2 className="mb-6 pr-8 text-lg font-semibold text-ink-900">Upload New Document</h2>
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Document Title */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-ink-700 mb-1">
             Document Title
           </label>
           <input
@@ -164,17 +164,17 @@ export default function UploadDropDown({
             onBlur={handleBlur}
             required
             maxLength={DOCUMENT_TITLE_MAX}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="field"
             placeholder="Enter document title"
           />
-          <div className="text-right text-xs text-gray-500 mt-1">
+          <div className="text-right text-xs text-ink-500 mt-1">
             {values.title.length}/{DOCUMENT_TITLE_MAX}
           </div>
         </div>
 
         {/* Category */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-ink-700 mb-1">
             Category
           </label>
           <select
@@ -183,7 +183,7 @@ export default function UploadDropDown({
             value={values.category}
             onChange={handleChange}
             onBlur={handleBlur}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="field"
           >
             <option value="">Select Category</option>
             {categories?.map((category, idx) => (
@@ -202,33 +202,33 @@ export default function UploadDropDown({
               id="newCategory"
               maxLength={50}
               placeholder="Category not in the list? Type a new one here, then click Add"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="field"
             />
             <button
               type="button"
               onClick={addCategory}
               disabled={isAddingCategory}
               title="Adds the typed category to the list above"
-              className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isAddingCategory ? "Adding..." : "Add"}
             </button>
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-ink-500">
             Only use this if the category you need is missing from the dropdown.
           </p>
         </div>
 
         {/* Upload Icon */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-ink-700 mb-1">
             Upload Icon
           </label>
-          <div className="mt-1 flex flex-col items-center justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
-            <FiUpload className="mx-auto h-12 w-12 text-gray-400" />
+          <div className="mt-1 flex flex-col items-center justify-center px-6 pt-5 pb-6 border-2 border-ink-200 border-dashed rounded-xl bg-ink-50/50">
+            <FiUpload className="mx-auto h-12 w-12 text-ink-500" />
             {!values.icon && (
-              <div className="flex text-sm text-gray-600 mt-2">
-                <label className="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500">
+              <div className="flex text-sm text-ink-700 mt-2">
+                <label className="relative cursor-pointer bg-white rounded-lg font-medium text-brand-600 hover:text-brand-600">
                   <span>Upload an image</span>
                   <input
                     type="file"
@@ -243,7 +243,7 @@ export default function UploadDropDown({
               </div>
             )}
 
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-ink-500 mt-1">
               PNG, JPG, JPEG, SVG up to 5MB
             </p>
 
@@ -269,15 +269,15 @@ export default function UploadDropDown({
         {/* File Upload */}
         {isOpen === "file" && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-ink-700 mb-1">
               Upload File
             </label>
-            <div className="mt-1 flex flex-col items-center justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
-              <FiUpload className="mx-auto h-12 w-12 text-gray-400" />
+            <div className="mt-1 flex flex-col items-center justify-center px-6 pt-5 pb-6 border-2 border-ink-200 border-dashed rounded-xl bg-ink-50/50">
+              <FiUpload className="mx-auto h-12 w-12 text-ink-500" />
 
               {!values.file && (
-                <div className="flex text-sm text-gray-600 mt-2">
-                  <label className="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none">
+                <div className="flex text-sm text-ink-700 mt-2">
+                  <label className="relative cursor-pointer bg-white rounded-lg font-medium text-brand-600 hover:text-brand-600 focus-within:outline-none">
                     <span>Upload a file</span>
                     <input
                       type="file"
@@ -293,7 +293,7 @@ export default function UploadDropDown({
                 </div>
               )}
 
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-ink-500 mt-1">
                 PDF, DOC, DOCX up to 10MB
               </p>
 
@@ -318,7 +318,7 @@ export default function UploadDropDown({
         {/* Link Upload */}
         {isOpen === "link" && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-ink-700 mb-1">
               Document URL
             </label>
             <input
@@ -329,12 +329,12 @@ export default function UploadDropDown({
               onChange={handleChange}
               onBlur={handleBlur}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="field"
               placeholder="https://example.com/document.pdf"
               pattern="https?://.+"
               title="Please enter a valid URL (http:// or https://)"
             />
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-ink-500">
               Enter the direct URL to your document
             </p>
           </div>
@@ -343,7 +343,7 @@ export default function UploadDropDown({
         {/* Text Upload */}
         {isOpen === "text" && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-ink-700 mb-1">
               Description
             </label>
             <textarea
@@ -355,28 +355,28 @@ export default function UploadDropDown({
               onBlur={handleBlur}
               required
               maxLength={DOCUMENT_TEXT_MAX}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="field resize-none"
               placeholder="Enter the document description"
             />
-            <div className="text-right text-xs text-gray-500 mt-1">
+            <div className="text-right text-xs text-ink-500 mt-1">
               {values.text.length}/{DOCUMENT_TEXT_MAX}
             </div>
           </div>
         )}
 
         {/* Actions */}
-        <div className="flex justify-end gap-3 pt-4 border-t">
+        <div className="flex justify-end gap-3 border-t border-ink-100 pt-4">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+            className="btn-secondary"
           >
             Cancel
           </button>
           {isLoading ? (
             <button
               type="submit"
-              className="flex items-center gap-2 bg-[#181818] text-white rounded-full px-5 py-2 font-[500] text-[14px] hover:bg-[#222] transition-all"
+              className="btn-dark min-w-[104px]"
             >
               <TbLoaderQuarter
                 size={25}
@@ -386,7 +386,7 @@ export default function UploadDropDown({
           ) : (
             <button
               type="submit"
-              className="flex items-center gap-2 bg-[#181818] text-white rounded-full px-5 py-2 font-[500] text-[14px] hover:bg-[#222] transition-all"
+              className="btn-dark min-w-[104px]"
             >
               Upload
             </button>

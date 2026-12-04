@@ -1,93 +1,42 @@
-// import { category, categoryWhite, dashboard, dashboardWhite, event, eventWhite, help, helpWhite, notification, notificationWhite, report, reportWhite, user, userWhite } from "../assets/export";
-
 import {
-  
-  dashboard,
-  dashboard_blue,
+  FiBell,
+  FiCreditCard,
+  FiFileText,
+  FiGrid,
+  FiHome,
+  FiSlash,
+  FiUserCheck,
+  FiUsers,
+} from "react-icons/fi";
 
-  document,
-
-  
-
-  document_blue,
-
-  
-
-  manageusers,
-  manageusers_blue,
-  notification,
-  notification_Blue,
-  Polygon,
-  polygon_blue,
-  profile,
-  profile_blue,
-  properties,
-  properties_blue,
-  reports,
-  reports_blue,
-  wallet,
-  wallet_blue,
-  
-} from "../assets/export";
-
+// Sidebar navigation. `icon` is a react-icons component.
 export const sidebarData = [
-  {
-    title: "Dashboard",
-    icon: dashboard,
-    iconBlue: dashboard_blue,
-    link: "/dashboard",
-  },
-  {
-    title: "Properties",
-    icon: properties,
-    iconBlue: properties_blue,
-    link: "/properties",
-  },
+  { title: "Dashboard", icon: FiGrid, link: "/dashboard" },
+  { title: "Properties", icon: FiHome, link: "/properties" },
   {
     title: "Manage Users",
-    icon: manageusers,
-    iconBlue: manageusers_blue,
-   
+    icon: FiUsers,
     children: [
-      { title: "Tenants",
-        icon: Polygon,
-        iconBlue: polygon_blue,
-        link: "/tenants" },
-      { title: "Landlords",
-        icon: Polygon,
-        iconBlue: polygon_blue,
-        link: "/landlords" },
-      
+      { title: "Tenants", link: "/tenants" },
+      { title: "Landlords", link: "/landlords" },
     ],
   },
-  {
-    title: "Push Notification",
-    icon: notification,
-    iconBlue: notification_Blue,
-    link: "/notification",
-  },
-  {
-    title: "Subscription Management",
-    icon: wallet,
-    iconBlue: wallet_blue,
-    link: "/subscription",
-  },
-  {
-    title: "Block",
-    icon: reports,
-    iconBlue: reports_blue,
-    link: "/block",
-  },
-  {
-    title: "Upload Legal Docs",
-    icon: document,
-    iconBlue: document_blue,
-    link: "/upload-doc",
-  },
-  {
-    title: "Profile Review",
-    icon: profile,
-    iconBlue: profile_blue,
-    link: "/profile-review",
-  },
+  { title: "Push Notification", icon: FiBell, link: "/notification" },
+  { title: "Subscription Management", icon: FiCreditCard, link: "/subscription" },
+  { title: "Block", icon: FiSlash, link: "/block" },
+  { title: "Upload Legal Docs", icon: FiFileText, link: "/upload-doc" },
+  { title: "Profile Review", icon: FiUserCheck, link: "/profile-review" },
 ];
+
+// Title shown in the top bar for each section (first URL segment).
+export const pageTitles = {
+  dashboard: "Dashboard",
+  properties: "Properties",
+  tenants: "Tenants",
+  landlords: "Landlords",
+  notification: "Push Notification",
+  subscription: "Subscription Management",
+  block: "Block List",
+  "upload-doc": "Legal Documents",
+  "profile-review": "Profile Review",
+};

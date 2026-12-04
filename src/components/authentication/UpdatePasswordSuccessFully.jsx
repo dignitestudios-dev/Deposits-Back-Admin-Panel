@@ -21,12 +21,12 @@ const UpdatePasswordSuccessfully = () => {
 
   return (
     updatePasswordSuccessfully && (
-      <div className="w-screen h-screen flex items-center justify-center bg-[rgba(255,254,254,0.4)] fixed top-0 left-0 right-0 bottom-0 z-30 px-4">
-        <div className="bg-white backdrop-blur-[150px] p-10 rounded-[15px]  shadow-xl">
+      <div className="w-screen h-screen flex items-center justify-center fixed inset-0 z-50 bg-ink-900/40 px-4 backdrop-blur-[2px]">
+        <div className="animate-rise-in rounded-2xl bg-white p-10 shadow-pop">
           <div className="flex items-center flex-col justify-center gap-y-4 h-full">
             <div className="flex flex-col gap-y-2 items-center">
-            <h3 className="text-[24px] font-[500] text-[#181818]">Password Changed </h3>
-            <p className="text-center text-wrap text-[#565656] text-[14px] font-[400]">
+            <h3 className="text-2xl font-semibold text-ink-900">Password Changed </h3>
+            <p className="text-center text-sm text-ink-500">
               Your Password have successfully Changed
             </p>
               <img src={PasswordChangeImage} alt="PasswordChangeImage" />

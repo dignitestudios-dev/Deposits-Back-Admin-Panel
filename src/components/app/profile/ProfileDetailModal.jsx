@@ -1,28 +1,31 @@
 import { useState } from "react";
-import Modal from "react-modal";
-import { FiX } from "react-icons/fi";
 import { MdOutlineEmail } from "react-icons/md";
 import { RiMenu2Line } from "react-icons/ri";
 import { TbLoaderQuarter } from "react-icons/tb";
 import StatusBadge from "../../global/StatusBadge";
-
-Modal.setAppElement("#root");
+import { FiMaximize2 } from "react-icons/fi";
+import ModalShell from "../../global/ModalShell";
+import ImageViewer from "../../global/ImageViewer";
+import Avatar from "../../global/Avatar";
 
 const REASON_MAX = 500;
 
 // One government ID image, shown large. Click to open the full size in a new tab.
-const IdImage = ({ src, label }) => (
-  <div className="flex flex-col items-center gap-1 min-w-0">
+const IdImage = ({ src, label, onOpen }) => (
+  <div className="flex min-w-0 flex-col items-center gap-1.5">
     {src ? (
-      <a href={src} target="_blank" rel="noopener noreferrer" className="w-full" title="Open full size">
-        <img src={src} alt={`ID ${label}`} className="w-full h-[240px] object-contain bg-[#F6F6F6] rounded-md border" />
-      </a>
+      <button type="button" onClick={onOpen} className="group relative w-full" title="View full size">
+        <img src={src} alt={`ID ${label}`} className="h-[240px] w-full rounded-xl border border-ink-200 bg-ink-50 object-contain transition group-hover:border-brand-400" />
+        <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-ink-900/60 text-white opacity-0 transition-opacity group-hover:opacity-100">
+          <FiMaximize2 size={15} />
+        </span>
+      </button>
     ) : (
-      <div className="w-full h-[240px] flex items-center justify-center bg-[#F6F6F6] rounded-md border text-[13px] text-[#7D7D7D]">
+      <div className="flex h-[240px] w-full items-center justify-center rounded-xl border border-ink-200 bg-ink-50 text-sm text-ink-400">
         Not provided
       </div>
     )}
-    <span className="text-[13px] text-[#7D7D7D]">{label}</span>
+    <span className="text-xs text-ink-500">{label}</span>
   </div>
 );
 
@@ -46,62 +49,51 @@ export default function ProfileDetailModal({ isOpen, onClose, profile, onReview 
   };
 
   const status = profile?.status;
+  const [viewIndex, setViewIndex] = useState(-1);
+  const idImages = [
+    profile?.governmentIdFront && { src: profile.governmentIdFront, title: "Government ID - Front" },
+    profile?.governmentIdBack && { src: profile.governmentIdBack, title: "Government ID - Back" },
+  ].filter(Boolean);
+  const openId = (src) => setViewIndex(Math.max(0, idImages.findIndex((image) => image.src === src)));
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onRequestClose={close}
-      overlayClassName="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4"
-      className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 outline-none relative"
-    >
-      <button
-        type="button"
-        onClick={close}
-        className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl"
-      >
-        <FiX />
-      </button>
-
-      <div className="flex items-center gap-4 mb-5 pr-8">
-        <img
-          src={profile?.profilePicture}
-          alt=""
-          className="w-[70px] h-[70px] rounded-full bg-slate-300 object-cover"
-        />
+    <ModalShell isOpen={isOpen} onClose={close} maxWidth="max-w-3xl">
+      <div className="mb-5 flex items-center gap-4 pr-8">
+        <Avatar src={profile?.profilePicture} name={profile?.name} className="h-[70px] w-[70px]" />
         <div className="min-w-0">
-          <p className="text-[18px] font-[500] text-[#181818] break-words">{profile?.name}</p>
+          <p className="break-words text-lg font-semibold text-ink-900">{profile?.name}</p>
           <div className="mt-1">
-            <StatusBadge status={status} palette="dashboard" />
+            <StatusBadge status={status} />
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F6F6F6] border border-[#E3DBDB] rounded-[8px] p-4 mb-5">
-        <div className="flex items-start gap-2 min-w-0">
-          <MdOutlineEmail size={22} className="shrink-0" />
-          <p className="text-[15px] flex flex-col font-[500] text-[#181818] min-w-0">
+      <div className="mb-5 grid grid-cols-1 gap-4 rounded-xl border border-ink-200 bg-ink-50 p-4 sm:grid-cols-2">
+        <div className="flex min-w-0 items-start gap-2.5">
+          <MdOutlineEmail size={20} className="mt-0.5 shrink-0 text-ink-500" />
+          <p className="flex min-w-0 flex-col text-xs font-semibold uppercase tracking-wide text-ink-500">
             Email
-            <span className="text-[14px] text-[#565656] break-all">{profile?.email || "--"}</span>
+            <span className="mt-0.5 break-all text-sm font-medium normal-case tracking-normal text-ink-900">{profile?.email || "--"}</span>
           </p>
         </div>
-        <div className="flex items-start gap-2">
-          <RiMenu2Line size={22} className="shrink-0" />
-          <p className="text-[15px] flex flex-col font-[500] text-[#181818]">
+        <div className="flex items-start gap-2.5">
+          <RiMenu2Line size={20} className="mt-0.5 shrink-0 text-ink-500" />
+          <p className="flex flex-col text-xs font-semibold uppercase tracking-wide text-ink-500">
             Last four digits of SSN
-            <span className="text-[14px] text-[#565656]">{profile?.lastFourSSN || "--"}</span>
+            <span className="mt-0.5 text-sm font-medium normal-case tracking-normal text-ink-900">{profile?.lastFourSSN || "--"}</span>
           </p>
         </div>
       </div>
 
-      <p className="font-semibold text-[16px] mb-2">Government ID</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        <IdImage src={profile?.governmentIdFront} label="Front" />
-        <IdImage src={profile?.governmentIdBack} label="Back" />
+      <p className="section-title mb-3">Government ID</p>
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <IdImage src={profile?.governmentIdFront} label="Front" onOpen={() => openId(profile?.governmentIdFront)} />
+        <IdImage src={profile?.governmentIdBack} label="Back" onOpen={() => openId(profile?.governmentIdBack)} />
       </div>
 
       {action && (
-        <div className="border border-[#E3DBDB] rounded-lg p-4 mb-4 space-y-2">
-          <p className="text-[14px] font-[500] text-[#181818]">
+        <div className="mb-4 space-y-2 rounded-xl border border-ink-200 p-4">
+          <p className="text-sm font-semibold text-ink-900">
             {action === "approved" ? "Approve this profile?" : "Reject this profile?"}
           </p>
           {action === "rejected" && (
@@ -112,22 +104,22 @@ export default function ProfileDetailModal({ isOpen, onClose, profile, onReview 
                 maxLength={REASON_MAX}
                 rows={3}
                 placeholder="Reason for rejection (optional). The user receives it by email."
-                className="w-full bg-[#F6F6F6] rounded-[8px] px-3 py-2 text-[14px] outline-none resize-none"
+                className="field h-auto resize-none py-3"
               />
-              <div className="text-right text-[12px] text-[#565656]">{reason.length}/{REASON_MAX}</div>
+              <div className="text-right text-xs text-ink-400">{reason.length}/{REASON_MAX}</div>
             </>
           )}
         </div>
       )}
 
-      <div className="flex justify-end gap-2 border-t pt-4">
+      <div className="flex justify-end gap-2 border-t border-ink-100 pt-4">
         {action ? (
           <>
             <button
               type="button"
               disabled={saving}
               onClick={() => { setAction(null); setReason(""); }}
-              className="px-6 py-2 rounded-full bg-white border border-[#E6E6E6] text-[#181818] font-medium disabled:opacity-60"
+              className="btn-secondary"
             >
               Back
             </button>
@@ -135,27 +127,23 @@ export default function ProfileDetailModal({ isOpen, onClose, profile, onReview 
               type="button"
               disabled={saving}
               onClick={confirm}
-              className={`px-8 py-2 rounded-full text-white font-medium disabled:opacity-60 disabled:cursor-not-allowed ${
-                action === "approved" ? "bg-[#16A34A]" : "bg-[#F04438]"
+              className={`btn min-w-[150px] text-white ${
+                action === "approved" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-500 hover:bg-red-600"
               }`}
             >
-              {saving ? <TbLoaderQuarter size={22} className="animate-spin mx-auto" /> : action === "approved" ? "Confirm approve" : "Confirm reject"}
+              {saving ? <TbLoaderQuarter size={20} className="animate-spin" /> : action === "approved" ? "Confirm approve" : "Confirm reject"}
             </button>
           </>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={close}
-              className="px-6 py-2 rounded-full bg-white border border-[#E6E6E6] text-[#181818] font-medium"
-            >
+            <button type="button" onClick={close} className="btn-secondary">
               Close
             </button>
             {status !== "rejected" && (
               <button
                 type="button"
                 onClick={() => setAction("rejected")}
-                className="px-6 py-2 rounded-full bg-white border border-[#F04438] text-[#F04438] font-medium"
+                className="btn-secondary border-red-200 text-red-600 hover:bg-red-50"
               >
                 Reject
               </button>
@@ -164,7 +152,7 @@ export default function ProfileDetailModal({ isOpen, onClose, profile, onReview 
               <button
                 type="button"
                 onClick={() => setAction("approved")}
-                className="px-6 py-2 rounded-full bg-[#16A34A] text-white font-medium"
+                className="btn bg-emerald-600 text-white hover:bg-emerald-700"
               >
                 Approve
               </button>
@@ -172,6 +160,7 @@ export default function ProfileDetailModal({ isOpen, onClose, profile, onReview 
           </>
         )}
       </div>
-    </Modal>
+      <ImageViewer images={idImages} index={viewIndex} onClose={() => setViewIndex(-1)} />
+    </ModalShell>
   );
 }

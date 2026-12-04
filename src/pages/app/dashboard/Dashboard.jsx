@@ -19,7 +19,8 @@ const NO_DATE_RANGE = { startDate: "", endDate: "" };
 
 export default function Dashboard() {
     const [activeTab, setActiveTab] = useState("landlord");
-    const [loading,setloading]=useState(false)
+    const [loading,setloading]=useState(true)
+    const [loadedStatsKey,setLoadedStatsKey]=useState(null)
     const [stats, setStats] = useState({});
     const [pagination, setPagination] = useState({});
     const [filter, setFilter] = useState("7d");
@@ -56,6 +57,7 @@ export default function Dashboard() {
                 const data = response?.data?.data
                 setUserdata(data?.revenue?.data || [])
                 setStats(data || {})
+                setLoadedStatsKey(statsKey)
                 setPagination(data?.revenue?.pagination || {})
             } catch (error) {
                 if (!ignore) processError(error)
@@ -87,17 +89,22 @@ export default function Dashboard() {
         }
     };
 
+    // The cards show a placeholder while numbers for a new period load. Paging or
+    // switching the Landlords / Tenants tab does not change them, so they stay.
+    const statsKey = `${filter}|${search}|${dateRange.startDate}|${dateRange.endDate}`;
+    const statsLoading = loading && loadedStatsKey !== statsKey;
+
     const isFiltered = Boolean(search || dateRange.startDate || dateRange.endDate);
 
     return (
-        <div>
+        <div className="space-y-5">
          <DashboardBar filter={filter} setFilter={handleFilter} onDownload={handleDownload} downloading={downloading}/>
-         <DashboardStats stats={stats} filter={filter}/>
-         <div className=" w-full h-full  flex items-center justify-center gap-4">
+         <DashboardStats stats={stats} filter={filter} loading={statsLoading}/>
+         <div className="flex flex-col gap-4 lg:flex-row">
          <DashboardBarChart  />
-         <TotalStats stats={stats}/>
+         <TotalStats stats={stats} loading={statsLoading}/>
          </div>
-         <div className=" bg-white p-4 my-4 rounded-[8px]">
+         <div className="card p-5">
             <FilterToolBar onSearch={handleSearch} dateRange={dateRange} onDateRangeChange={handleDateRange}/>
             <ToggleButton activeTab={activeTab} setActiveTab={handleTab} />
       

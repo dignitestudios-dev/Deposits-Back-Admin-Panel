@@ -39,9 +39,9 @@ export default function Subscription() {
         return ()=>{ ignore=true }
       }, [page,search,status])
     return (
-        <div className="bg-white rounded-[10px] p-6 space-y-6">
+        <div className="card space-y-5 p-5">
             <SubscriptionFilter setSearch={handleSearch} status={status} setStatus={handleStatus} />
-            {loading ? <Skeleton /> : <SubscriptionList pageNo={page} subscriptions={subscriptions} pagination={pagination} setPage={setPage} filtered={Boolean(search||status!=="All")}/>}
+            {loading ? <Skeleton columns={7} /> : <SubscriptionList pageNo={page} subscriptions={subscriptions} pagination={pagination} setPage={setPage} filtered={Boolean(search||status!=="All")}/>}
             
         </div>
     );

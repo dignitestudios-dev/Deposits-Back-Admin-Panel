@@ -38,43 +38,48 @@ export default function NotificationList({Notification,pagination,setPage ,getNo
     }
   };
   return (
-    <div className=" overflow-hidden">
-      {/* Header */}
-      <div className={`grid ${gridCols}  font-semibold bg-gray-50  p-4 rounded-xl text-xs text-gray-700`}>
-        <div>Title</div>
-        <div className="col-span-2">Description</div>
-        <div>Type</div>
-        {showActions && <div className="text-end">Action</div>}
-      </div>
-      {/* Rows */}
-      {Notification.map((item) => (
-        <div
-          key={item._id}
-          className={`grid ${gridCols} items-center  px-4 text-sm border-b `}
-        >
-          <div className="truncate max-w-[120px]">{item.title?.length > 15 ? item.title.slice(0, 12) + "..." : item.title || "--"}</div>
-          <div className="truncate col-span-2 bg-[#F6F6F6] border border-[#E6E6E6]  px-3 py-4">{item.description}</div>
-          <div>{formatStatus(item.type)}</div>
-          {showActions && (
-            <div className="text-end">
-              {canDelete(item) && (
-                <button
-                  onClick={() => {setIsOpen(true) ; setSelectedDocumentId(item._id)}}
-                  className="text-red-500 hover:bg-red-100 rounded-full  transition justify-end"
-                  title="Delete Notification"
-                >
-                  <FiTrash2 size={18} />
-                </button>
+    <div>
+      <div className="overflow-x-auto">
+        <div className="min-w-[640px]">
+          {/* Header */}
+          <div className={`grid ${gridCols} gap-3 rounded-xl bg-ink-50 px-4 py-3`}>
+            <div className="th">Title</div>
+            <div className="th col-span-2">Description</div>
+            <div className="th">Type</div>
+            {showActions && <div className="th text-end">Action</div>}
+          </div>
+          {/* Rows */}
+          {Notification.map((item) => (
+            <div
+              key={item._id}
+              className={`grid ${gridCols} items-center gap-3 border-b border-ink-100 px-4 py-3.5 text-sm text-ink-700 last:border-0 hover:bg-ink-50/70`}
+            >
+              <div className="truncate font-medium text-ink-900" title={item.title}>{item.title || "--"}</div>
+              <div className="col-span-2 truncate" title={item.description}>{item.description}</div>
+              <div>{formatStatus(item.type)}</div>
+              {showActions && (
+                <div className="text-end">
+                  {canDelete(item) && (
+                    <button
+                      type="button"
+                      onClick={() => {setIsOpen(true) ; setSelectedDocumentId(item._id)}}
+                      className="rounded-full p-2 text-red-500 transition hover:bg-red-50"
+                      title="Delete Notification"
+                    >
+                      <FiTrash2 size={17} />
+                    </button>
+                  )}
+                </div>
               )}
             </div>
-          )}
+          ))}
+          {Notification.length === 0 && <EmptyState filtered={filtered} />}
         </div>
-      ))}
-      {Notification.length === 0 && <EmptyState filtered={filtered} />}
-      <div className="flex justify-end my-4">
-                  <Pagination pagnition={pagination} setPageNo={setPage}/>
-                </div>
-                <DeleteModal isOpen={isOpen} onClose={() => setIsOpen(false)} onDelete={()=>handleDelete()} loading={loading}/>
+      </div>
+      <div className="mt-4 flex justify-end">
+        <Pagination pagnition={pagination} setPageNo={setPage}/>
+      </div>
+      <DeleteModal isOpen={isOpen} onClose={() => setIsOpen(false)} onDelete={()=>handleDelete()} loading={loading}/>
     </div>
   );
 }

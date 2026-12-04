@@ -4,23 +4,19 @@ const PROFILE_TABS = ["pending", "approved", "rejected"];
 
 export default function ProfileFilter({ status, setStatus }) {
   return (
-    <div className="flex flex-col space-y-6 bg-white rounded-[10px] p-6 ">
-      <div className="flex items-center justify-between ">
-        <div>
-          <p className="text-[16px] flex items-center gap-2 font-[500] text-[#181818]">
-            <span className="h-[32px] w-[12px] bg-gradient-to-t from-[#003897] to-[#0151DA] rounded-[4px]"></span>
-            Profile Review
-          </p>
-        </div>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 className="page-title">Profile Review</h2>
+        <p className="mt-0.5 text-sm text-ink-500">Check identity documents before approving a profile.</p>
       </div>
-      <div className="flex mb-6 p-1 w-full md:w-1/2 bg-[#F6F6F6] rounded-full">
+      <div className="inline-flex rounded-full bg-ink-100 p-1">
         {PROFILE_TABS.map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setStatus(tab)}
-            className={`py-2 rounded-full text-[14px] font-[500] w-full transition-all ${
-              status === tab ? "bg-black text-white" : "text-[#181818]"
+            className={`h-9 rounded-full px-6 text-sm font-medium transition-all ${
+              status === tab ? "bg-white text-ink-900 shadow-card" : "text-ink-500 hover:text-ink-900"
             }`}
           >
             {formatStatus(tab)}

@@ -1,90 +1,104 @@
 import { NavLink, useLocation } from "react-router";
-import { sidebarData } from "../../static/Sidebar";
-import { logo, toggle } from "../../assets/export";
-import { IoIosArrowDown, IoIosArrowUp, IoMdClose } from "react-icons/io";
 import { useState } from "react";
+import { FiChevronDown, FiLogOut } from "react-icons/fi";
+import { sidebarData } from "../../static/Sidebar";
+import { logo } from "../../assets/export";
+import useApp from "../../context/AppContext";
 
-const Sidebaar = ({ toggleModal }) => {
-  const location = useLocation();
-  console.log(location, "location");
-  const [openDropdown, setOpenDropdown] = useState(null);
+const itemBase =
+  "group flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors";
+const itemIdle = "text-ink-500 hover:bg-ink-100 hover:text-ink-900";
+const itemActive = "bg-brand-50 text-brand-700";
 
-  const toggleDropdown = (title) => {
-    setOpenDropdown((prev) => (prev === title ? null : title));
-  };
+const Sidebaar = ({ onNavigate }) => {
+  const { pathname } = useLocation();
+  const { setLogOutModal } = useApp();
+  // Groups are open by default when one of their pages is showing.
+  const [openGroups, setOpenGroups] = useState({});
+
+  const isGroupOpen = (item) =>
+    item.children.some((child) => pathname.startsWith(child.link)) ||
+    Boolean(openGroups[item.title]);
+
+  const toggleGroup = (title) =>
+    setOpenGroups((prev) => ({ ...prev, [title]: !prev[title] }));
+
   return (
-    <div className="w-full h-full overflow-y-auto py-3 flex flex-col gap-3">
-      {/* Logo + Toggle */}
-      <div className="flex items-center justify-between p-4">
-        <div className="flex justify-center">
-          <img src={logo} alt="logo" className="w-[80px]" />
-        </div>
-        
+    <div className="flex h-full flex-col">
+      <div className="flex h-16 shrink-0 items-center gap-3 px-5">
+        <img src={logo} alt="Deposits Back" className="h-8 w-auto" />
+        <span className="text-[15px] font-semibold tracking-tight text-ink-900">
+          Admin Panel
+        </span>
       </div>
 
-      {/* Sidebar Items */}
-      {sidebarData?.map((sidebar) => (
-        <div key={sidebar.link} className="w-full px-2">
-          {/* Parent Item */}
-          <div
-            className={`cursor-pointer text-sm w-full h-10 flex items-center gap-5 px-2  justify-between rounded-[8px] font-medium text-[#181818] ${
-              location.pathname.includes(sidebar.link) || openDropdown === sidebar.title 
-                ? " bg-gradient-to-r from-[#D7D3F1]/30 via-[#E9D1ED]/30 via-[#C5D7F5]/30 to-[#F9B9CF]/30  "
-                : ""
-            }`}
-            onClick={() =>
-               toggleDropdown(sidebar.title)
-            }
-          >
-            <NavLink
-              to={sidebar.link}
-              className="flex items-center gap-3 w-full h-full"
-            >
-              <img
-              src={
-                location?.pathname.includes(sidebar.link)
-                  ? sidebar?.iconBlue
-                  : sidebar?.icon
-              }
-              alt=""
-              className="w-[20px] h-[20px]"
-              />
-               <span className="text-[14px]">{sidebar.title}</span>
-            </NavLink>
-            {sidebar.children && (
-              <span className="text-lg">{openDropdown === sidebar.title ? <IoIosArrowUp /> :<IoIosArrowDown />}</span>
-            )}
-          </div>
-
-          {/* Child Items */}
-          {sidebar.children && openDropdown === sidebar.title && (
-            <div className=" pl-2 mt-2 flex flex-col gap-2">
-              {sidebar.children.map((child) => (
-                <NavLink
-                  to={child.link}
-                  key={child.link}
-                  className={({ isActive }) =>
-                    isActive
-                      ? "text-sm border-[#2F7EF7] border-[1px] rounded-[8px] p-2  font-semibold flex items-center gap-2"
-                      : "text-sm text-[#181818] flex items-center p-2 gap-2"
-                  }
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
+        <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-ink-400">
+          Menu
+        </p>
+        {sidebarData.map((item) => {
+          const Icon = item.icon;
+          if (item.children) {
+            const open = isGroupOpen(item);
+            const childActive = item.children.some((c) => pathname.startsWith(c.link));
+            return (
+              <div key={item.title}>
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(item.title)}
+                  aria-expanded={open}
+                  className={`${itemBase} ${childActive ? "text-brand-700" : itemIdle}`}
                 >
-                  <img
-              src={
-                location?.pathname.includes(child.link)
-                  ? child?.iconBlue
-                  : child?.icon
-              }
-              alt=""
-              className="w-[15px] h-[15px]"
-              />
-                   {child.title}
-                </NavLink>
-              ))}
-            </div>
-          )}
-        </div>
-      ))}
+                  <Icon size={18} className="shrink-0" />
+                  <span className="flex-1 text-left">{item.title}</span>
+                  <FiChevronDown
+                    size={16}
+                    className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {open && (
+                  <div className="ml-[22px] mt-1 space-y-1 border-l border-ink-200 pl-3">
+                    {item.children.map((child) => (
+                      <NavLink
+                        key={child.link}
+                        to={child.link}
+                        onClick={onNavigate}
+                        className={({ isActive }) =>
+                          `${itemBase} h-9 ${isActive ? itemActive : itemIdle}`
+                        }
+                      >
+                        {child.title}
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          }
+          return (
+            <NavLink
+              key={item.link}
+              to={item.link}
+              onClick={onNavigate}
+              className={({ isActive }) => `${itemBase} ${isActive ? itemActive : itemIdle}`}
+            >
+              <Icon size={18} className="shrink-0" />
+              <span>{item.title}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      <div className="shrink-0 border-t border-ink-200 p-3">
+        <button
+          type="button"
+          onClick={() => setLogOutModal(true)}
+          className={`${itemBase} text-ink-500 hover:bg-red-50 hover:text-red-600`}
+        >
+          <FiLogOut size={18} />
+          Log out
+        </button>
+      </div>
     </div>
   );
 };

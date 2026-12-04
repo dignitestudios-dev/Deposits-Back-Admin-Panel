@@ -46,43 +46,43 @@ export default function DateRangeFilter({ dateRange, onChange }) {
         type="button"
         aria-label="Filter by date"
         onClick={togglePanel}
-        className={`bg-white border rounded-full w-10 h-10 flex items-center justify-center ${
-          isActive ? "border-[#0151DA]" : "border-[#E4E4E4]"
+        className={`flex h-10 w-10 items-center justify-center rounded-full border bg-white transition hover:bg-ink-50 ${
+          isActive ? "border-brand-600 bg-brand-50" : "border-ink-200"
         }`}
       >
-        <VscSettings className={isActive ? "text-[#0151DA]" : "text-[#181818]"} size={20} />
+        <VscSettings className={isActive ? "text-brand-600" : "text-ink-700"} size={18} />
       </button>
       {panelOpen && (
-        <div className="absolute right-0 mt-2 w-[260px] bg-white border border-[#E4E4E4] rounded-lg shadow-lg z-10 p-4 space-y-3">
-          <p className="text-[14px] font-[500] text-[#181818]">Date range</p>
-          <label className="block text-[13px] text-[#565656]">
+        <div className="absolute right-0 z-20 mt-2 w-[270px] animate-rise-in space-y-3 rounded-xl border border-ink-200 bg-white p-4 shadow-pop">
+          <p className="text-sm font-semibold text-ink-900">Date range</p>
+          <label className="block text-xs font-medium text-ink-500">
             From
             <input
               type="date"
               value={draft.startDate}
               max={draft.endDate || undefined}
               onChange={(e) => setDraft({ ...draft, startDate: e.target.value })}
-              className="mt-1 w-full bg-[#F6F6F6] rounded-[6px] px-3 py-2 text-[14px] outline-none"
+              className="field mt-1 h-10"
             />
           </label>
-          <label className="block text-[13px] text-[#565656]">
+          <label className="block text-xs font-medium text-ink-500">
             To
             <input
               type="date"
               value={draft.endDate}
               min={draft.startDate || undefined}
               onChange={(e) => setDraft({ ...draft, endDate: e.target.value })}
-              className="mt-1 w-full bg-[#F6F6F6] rounded-[6px] px-3 py-2 text-[14px] outline-none"
+              className="field mt-1 h-10"
             />
           </label>
           {isInvalid && (
-            <p className="text-[12px] text-[#FF3B30]">Start date must be before end date.</p>
+            <p className="text-xs text-red-600">Start date must be before end date.</p>
           )}
           <div className="flex justify-end gap-2 pt-1">
             <button
               type="button"
               onClick={clear}
-              className="px-4 py-1.5 rounded-full border border-[#E6E6E6] text-[13px] font-medium"
+              className="btn-secondary h-9 px-4 text-[13px]"
             >
               Clear
             </button>
@@ -90,7 +90,7 @@ export default function DateRangeFilter({ dateRange, onChange }) {
               type="button"
               onClick={apply}
               disabled={Boolean(isInvalid)}
-              className="px-4 py-1.5 rounded-full bg-[#181818] text-white text-[13px] font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-dark h-9 px-4 text-[13px]"
             >
               Apply
             </button>

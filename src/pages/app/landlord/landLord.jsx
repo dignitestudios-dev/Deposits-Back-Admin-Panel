@@ -37,9 +37,9 @@ export default function Landlord() {
         return ()=>{ ignore=true }
       }, [filter,page,search])
     return (
-        <div className="bg-white rounded-[10px] p-6 space-y-6">
+        <div className="card space-y-5 p-5">
             <Filter name="Landlord" setFilter={handleFilter} filter={filter} setSearch={handleSearch}/>
-            {loading ? <Skeleton /> : <LandLordList data={landlord} pagination={pagination} setPage={setPage} filtered={Boolean(search)}/>}
+            {loading ? <Skeleton columns={7} /> : <LandLordList data={landlord} pagination={pagination} setPage={setPage} filtered={Boolean(search)}/>}
         </div>
     );
 }

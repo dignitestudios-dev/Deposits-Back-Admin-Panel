@@ -1,6 +1,6 @@
 import BlockFilter from "../../../components/app/block/BlockFilter";
 import BlockList from "../../../components/app/block/BlockList";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "../../../axios";
 import { SuccessToast } from "../../../components/global/Toaster";
 import { processError } from "../../../lib/utils";
@@ -14,6 +14,8 @@ export default function Block() {
     const [search, setSearch] = useState("");
     const [dateRange, setDateRange] = useState(NO_DATE_RANGE);
     const [unblocking,setUnblocking]=useState(false)
+    const [loading, setLoading] = useState(true);
+    const latestRequest = useRef(0);
     const [deleteModalIsOpen, setDeleteModalIsOpen] = useState(false);
 
     // Switching tab starts again from page 1.
@@ -23,6 +25,9 @@ export default function Block() {
     const handleDateRange=(value)=>{ setDateRange(value); setPage(1) }
 
     const getUsers=useCallback(async()=>{
+        // Only the newest request may update the screen (tabs can be switched quickly).
+        const requestId = ++latestRequest.current;
+        setLoading(true)
         try {
           const response=await axios.get("/admin/block",{ params:{
             page,
@@ -32,10 +37,15 @@ export default function Block() {
             startDate:dateRange.startDate||undefined,
             endDate:dateRange.endDate?`${dateRange.endDate}T23:59:59.999`:undefined,
           } })
+          if (requestId !== latestRequest.current) return
           setBlock(response?.data?.data || [])
           setPagination(response?.data?.pagination || {})
         } catch (error) {
+          if (requestId !== latestRequest.current) return
+          setBlock([])
           processError(error)
+        } finally {
+          if (requestId === latestRequest.current) setLoading(false)
         }
     },[page,type,search,dateRange])
 
@@ -63,9 +73,9 @@ export default function Block() {
     }, [getUsers])
 
     return (
-        <div className="bg-white rounded-[10px] p-6 space-y-6">
+        <div className="card space-y-5 p-5">
             <BlockFilter setSearch={handleSearch} dateRange={dateRange} setDateRange={handleDateRange} />
-            <BlockList blockUser={block} pagination={pagination} setPage={setPage} type={type} setType={handleType} deleteModalIsOpen={deleteModalIsOpen} setDeleteModalIsOpen={setDeleteModalIsOpen} unblock={unblock} unblocking={unblocking} filtered={Boolean(search||dateRange.startDate||dateRange.endDate)}/>
+            <BlockList blockUser={block} pagination={pagination} setPage={setPage} type={type} setType={handleType} deleteModalIsOpen={deleteModalIsOpen} setDeleteModalIsOpen={setDeleteModalIsOpen} unblock={unblock} unblocking={unblocking} loading={loading} filtered={Boolean(search||dateRange.startDate||dateRange.endDate)}/>
           
         </div>
     );

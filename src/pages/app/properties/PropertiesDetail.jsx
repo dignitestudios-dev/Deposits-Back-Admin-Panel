@@ -77,14 +77,14 @@ export default function PropertiesDetail() {
         getproperty()
     }, [id])
     return (
-        <div>
+        <div className="space-y-4">
             <BackBar/>
-            <div className="flex gap-4 ">
-            <div className="w-[80%]">
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
+            <div className="min-w-0 flex-1 space-y-4">
             <About property={property} blockProperty={blockProperty} isOpen={isOpen} setIsOpen={setIsOpen} unblockProperty={unblockProperty} deleteModalIsOpen={deleteModalIsOpen} setDeleteModalIsOpen={setDeleteModalIsOpen} loading={loading}/>
             <RentHistory propertyId={id}/>
             </div>
-            <div className="w-[40%] pt-4">
+            <div className="w-full space-y-4 xl:w-[400px] xl:shrink-0">
                 <Reviews avgRating={rating.avgRating} reviewCount={rating.reviewCount} landlordId={property?.landlord?._id}/>
                 {property?.tenant && <TenantAgreements property={property} />}
                

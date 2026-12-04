@@ -7,7 +7,7 @@ export default function SearchInput({
   onSearch,
   placeholder = "Search",
   delay = 400,
-  className = "w-[180px]",
+  className = "w-full sm:w-[220px]",
 }) {
   const [text, setText] = useState("");
   const lastSent = useRef("");
@@ -37,13 +37,13 @@ export default function SearchInput({
 
   return (
     <div
-      className={`flex items-center bg-[#F6F6F6] rounded-full px-4 py-2 h-10 ${className}`}
+      className={`flex h-10 items-center rounded-full border border-ink-200 bg-white px-3.5 transition focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/10 ${className}`}
     >
-      <FiSearch className="text-[#BDBDBD] mr-2 shrink-0" size={18} />
+      <FiSearch className="mr-2 shrink-0 text-ink-400" size={16} />
       <input
         type="text"
         placeholder={placeholder}
-        className="bg-transparent outline-none text-[16px] w-full font-[400]"
+        className="w-full bg-transparent text-sm text-ink-900 outline-none placeholder:text-ink-400"
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
@@ -52,7 +52,7 @@ export default function SearchInput({
           type="button"
           aria-label="Clear search"
           onClick={clear}
-          className="ml-2 shrink-0 text-[#8C8C8C] hover:text-[#181818]"
+          className="ml-2 shrink-0 text-ink-400 hover:text-ink-900"
         >
           <FiX size={16} />
         </button>

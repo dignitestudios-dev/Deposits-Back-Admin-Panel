@@ -1,38 +1,18 @@
-import Modal from "react-modal";
-import { FiX } from "react-icons/fi";
-
-Modal.setAppElement("#root");
+import ModalShell from "../../global/ModalShell";
 
 // Shows the complete block reason, however long it is.
 export default function BlockReasonModal({ isOpen, onClose, name, reason }) {
   return (
-    <Modal
-      isOpen={isOpen}
-      onRequestClose={onClose}
-      overlayClassName="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4"
-      className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 outline-none relative"
-    >
-      <button
-        type="button"
-        onClick={onClose}
-        className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl"
-      >
-        <FiX />
-      </button>
-      <div className="font-semibold text-[17px] mb-1 pr-8">Block reason</div>
-      {name && <div className="text-xs text-[#565656] mb-4 break-words">{name}</div>}
-      <div className="bg-[#F6F6F6] border border-[#E6E6E6] rounded-lg p-3 text-[14px] text-[#181818] whitespace-pre-wrap break-words max-h-[60vh] overflow-y-auto">
+    <ModalShell isOpen={isOpen} onClose={onClose} title="Block reason" maxWidth="max-w-lg">
+      {name && <div className="-mt-3 mb-4 break-words text-sm text-ink-500">{name}</div>}
+      <div className="max-h-[60vh] overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-ink-200 bg-ink-50 p-3.5 text-sm text-ink-700">
         {reason || "No reason provided."}
       </div>
-      <div className="flex justify-end mt-4">
-        <button
-          type="button"
-          className="px-6 py-2 rounded-full bg-white border border-[#E6E6E6] text-[#181818] font-medium"
-          onClick={onClose}
-        >
+      <div className="mt-5 flex justify-end">
+        <button type="button" className="btn-secondary" onClick={onClose}>
           Close
         </button>
       </div>
-    </Modal>
+    </ModalShell>
   );
 }

@@ -42,7 +42,7 @@ export default function UploadLegalDoc() {
     return (
         <div className="">
             <UploadDocBar setDropDownModal={setDropDownModal}/>
-            <div className="bg-white rounded-[10px] p-6 space-y-6">
+            <div className="card space-y-5 p-5">
                 {loading ? <SkeletonDoc /> : <UploadDocList documentList={documentList} getDocumentList={getDocumentList} pagination={pagination} setPageNo={setPageNo}/>}
             {dropDownModal && <UploadDropDown isOpen={dropDownModal} onClose={() => setDropDownModal(false)} categories={categories} getDocumentList={getDocumentList} setCategories={setDocumentList} getCategories={getCategories}/>}
             

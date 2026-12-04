@@ -39,9 +39,9 @@ export default function Tenant() {
         return ()=>{ ignore=true }
       }, [filter,page,search])
     return (
-        <div className="bg-white rounded-[10px] p-6 space-y-6">
+        <div className="card space-y-5 p-5">
             <Filter name="Tenant" setSearch={handleSearch} filter={filter} setFilter={handleFilter}/>
-            {loading ? <Skeleton /> : <TenantLists data={tenant} pagination={pagination} setPage={setPage} filtered={Boolean(search)}/>}
+            {loading ? <Skeleton columns={6} /> : <TenantLists data={tenant} pagination={pagination} setPage={setPage} filtered={Boolean(search)}/>}
         </div>
     );
 }

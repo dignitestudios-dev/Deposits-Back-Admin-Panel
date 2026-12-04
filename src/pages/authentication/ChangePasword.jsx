@@ -65,11 +65,11 @@ const ChangePasword = () => {
     });
 
   return (
-    <div className="w-full h-auto flex flex-col items-center p-6 justify-center md:w-[499px] md:h-[548px]  rounded-[19px] bg-white">
-      <img src={logo} alt="orange_logo" className="w-[148.4px]" />
-      <div className="w-auto flex flex-col mt-4 justify-center items-center">
-        <h2 className="text-[32px] font-bold leading-[48px]">Admin Log In</h2>
-       
+    <div className="flex w-full max-w-[420px] flex-col px-6 py-10">
+      <img src={logo} alt="Deposits Back" className="h-10 w-auto self-start" />
+      <div className="mt-8">
+        <h2 className="text-3xl font-semibold tracking-tight text-ink-900">Change Password</h2>
+        <p className="mt-1.5 text-sm text-ink-500">Choose a new password for your admin account.</p>
       </div>
 
       <form
@@ -78,17 +78,17 @@ const ChangePasword = () => {
           handleSubmit(e);
          
         }}
-        className="w-full md:w-[393px] mt-5 flex flex-col justify-start items-start gap-4"
+        className="mt-6 flex w-full flex-col items-start gap-4"
       >
-        <div className="w-full h-auto flex flex-col justify-start items-start gap-1">
-          <label htmlFor="password" className="text-[14px] font-[500] leading-[20.4px] text-[#181818]">
+        <div className="flex w-full flex-col items-start gap-1.5">
+          <label htmlFor="password" className="text-sm font-medium text-ink-700">
             Password
           </label>
           <div
-            className={`h-[49px] flex justify-start bg-[#F8F8F899] items-start w-full relative border-[0.8px]  border-[#D9D9D9] rounded-[8px] ${
+            className={`relative flex h-11 w-full items-center rounded-xl border bg-white transition focus-within:ring-4 ${
               errors?.password && touched?.password
-                ? "border-red-500"
-                : "border-[#D9D9D9]"
+                ? "border-red-500 focus-within:ring-red-500/10"
+                : "border-ink-200 focus-within:border-brand-500 focus-within:ring-brand-500/10"
             }`}
           >
             <input
@@ -98,33 +98,33 @@ const ChangePasword = () => {
               value={values.password}
               onChange={handleChange}
               onBlur={handleBlur}
-              className="w-[90%] h-full  bg-transparent rounded-l-[8px] placeholder:text-[#959393] outline-none text-[#262626] px-3 text-[16px] font-normal leading-[20.4px]"
+              className="h-full w-full bg-transparent px-3.5 text-sm text-ink-900 outline-none placeholder:text-ink-400"
               placeholder="Password"
             />
             <button
               type="button"
               onClick={() => setIsPasswordVisible((prev) => !prev)}
-              className="w-[10%] h-full rounded-r-[8px] bg-transparent text-md text-[#959393] flex items-center justify-center"
+              className="flex h-full w-11 shrink-0 items-center justify-center text-ink-400 hover:text-ink-700"
             >
               {isPasswordVisible ? <FaRegEyeSlash /> : <FaRegEye />}
             </button>
           </div>
           {errors.password && touched.password ? (
-            <p className="text-red-700 text-sm font-medium">
+            <p className="text-xs font-medium text-red-600">
               {errors.password}
             </p>
           ) : null}
         </div>
 
-        <div className="w-full h-auto flex flex-col justify-start items-start gap-1">
-          <label htmlFor="password" className="text-[14px] font-[500] leading-[20.4px] text-[#181818]">
-            confirmPassword
+        <div className="flex w-full flex-col items-start gap-1.5">
+          <label htmlFor="password" className="text-sm font-medium text-ink-700">
+            Confirm Password
           </label>
           <div
-            className={`h-[49px] flex justify-start bg-[#F8F8F899] items-start w-full relative border-[0.8px]  border-[#D9D9D9] rounded-[8px] ${
+            className={`relative flex h-11 w-full items-center rounded-xl border bg-white transition focus-within:ring-4 ${
               errors?.password && touched?.password
-                ? "border-red-500"
-                : "border-[#D9D9D9]"
+                ? "border-red-500 focus-within:ring-red-500/10"
+                : "border-ink-200 focus-within:border-brand-500 focus-within:ring-brand-500/10"
             }`}
           >
             <input
@@ -134,19 +134,19 @@ const ChangePasword = () => {
               value={values.confirmpassword}
               onChange={handleChange}
               onBlur={handleBlur}
-              className="w-[90%] h-full  bg-transparent rounded-l-[8px] placeholder:text-[#959393] outline-none text-[#262626] px-3 text-[16px] font-normal leading-[20.4px]"
+              className="h-full w-full bg-transparent px-3.5 text-sm text-ink-900 outline-none placeholder:text-ink-400"
               placeholder="Password"
             />
             <button
               type="button"
               onClick={() => setIsPasswordVisible((prev) => !prev)}
-              className="w-[10%] h-full rounded-r-[8px] bg-transparent text-md text-[#959393] flex items-center justify-center"
+              className="flex h-full w-11 shrink-0 items-center justify-center text-ink-400 hover:text-ink-700"
             >
               {isPasswordVisible ? <FaRegEyeSlash /> : <FaRegEye />}
             </button>
           </div>
           {errors.confirmpassword && touched.confirmpassword ? (
-            <p className="text-red-700 text-sm font-medium">
+            <p className="text-xs font-medium text-red-600">
               {errors.confirmpassword}
             </p>
           ) : null}
@@ -160,11 +160,11 @@ const ChangePasword = () => {
             Forgot Password?
           </NavLink>
         </div> */}
-<div className="w-full h-auto flex  justify-end items-end ">
+<div className="flex w-full">
 
         <button
           type="submit"
-          className=" px-6 h-[49px] rounded-[24px] bg-[#181818] text-white flex gap-2 items-center justify-center text-[16px] font-[400] " 
+          className="btn-primary h-11 w-full"
           >
           <span>Change Password</span>
           {loading && <FiLoader className="animate-spin text-lg " />}

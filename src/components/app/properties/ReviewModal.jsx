@@ -65,12 +65,12 @@ export default function ReviewModal({isOpen, closeModal, landlordId}) {
       <Modal
         isOpen={isOpen}
         onRequestClose={handleClose}
-        className="bg-white rounded-lg shadow-lg max-w-4xl w-full p-6 mx-auto mt-20 outline-none max-h-[85vh] overflow-y-auto"
-        overlayClassName="fixed inset-0 bg-black/30 flex items-center justify-center z-20"
+        className="mx-4 max-h-[85vh] w-full max-w-3xl animate-rise-in overflow-y-auto rounded-2xl bg-white p-6 shadow-pop outline-none"
+        overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 backdrop-blur-[2px]"
       >
         {/* Close Button */}
         <div className="flex justify-end">
-          <button onClick={handleClose} className="text-gray-500 text-xl">
+          <button onClick={handleClose} className="flex h-8 w-8 items-center justify-center rounded-full text-ink-500 hover:bg-ink-100">
             ✕
           </button>
         </div>
@@ -80,7 +80,7 @@ export default function ReviewModal({isOpen, closeModal, landlordId}) {
         <h2 className="text-xl font-semibold mb-8">Rating And Reviews</h2>
           <p className="text-4xl font-bold flex items-center gap-1">{average.toFixed(1)} <FaStar className="text-yellow-400 text-2xl" /></p>
           
-          <span className="text-gray-600">{total} Reviews</span>
+          <span className="text-ink-700">{total} Reviews</span>
         </div>
 
         {/* Progress Bars */}
@@ -91,10 +91,10 @@ export default function ReviewModal({isOpen, closeModal, landlordId}) {
             return (
               <div key={star} className="flex items-center space-x-2">
                 <span className="w-6">{star}</span>
-                <div className="w-full h-2 bg-gray-200 rounded">
-                  <div className="h-2 rounded bg-blue-600" style={{ width: `${percent}%` }}></div>
+                <div className="w-full h-2 rounded bg-ink-100">
+                  <div className="h-2 rounded bg-brand-600" style={{ width: `${percent}%` }}></div>
                 </div>
-                <span className="w-8 text-right text-sm text-gray-500">{count}</span>
+                <span className="w-8 text-right text-sm text-ink-500">{count}</span>
               </div>
             );
           })}
@@ -105,28 +105,28 @@ export default function ReviewModal({isOpen, closeModal, landlordId}) {
           {reviews.map((review) => (
             <div
               key={review._id}
-              className="border-b border-gray-200 pb-3 flex flex-col"
+              className="border-b border-ink-200 pb-3 flex flex-col"
             >
               <div className="flex items-center space-x-1 text-yellow-400">
                 {renderStars(review.rating)}
               </div>
-              <p className="text-gray-700 font-medium">
+              <p className="text-ink-700 font-medium">
                 {review.isAnonymous ? "Anonymous" : review.tenantName} - {moment(review.createdAt).fromNow()}
               </p>
               {review.comment && (
-                <p className="text-gray-600 text-sm mt-1 break-words">{review.comment}</p>
+                <p className="text-ink-700 text-sm mt-1 break-words">{review.comment}</p>
               )}
             </div>
           ))}
-          {loading && <p className="text-center text-sm text-gray-500 py-2">Loading reviews...</p>}
+          {loading && <p className="text-center text-sm text-ink-500 py-2">Loading reviews...</p>}
           {!loading && reviews.length === 0 && (
-            <p className="text-center text-sm text-gray-500 py-2">No reviews yet.</p>
+            <p className="text-center text-sm text-ink-500 py-2">No reviews yet.</p>
           )}
           {!loading && page < totalPages && (
             <div className="flex justify-center">
               <button
                 onClick={() => setPage((prev) => prev + 1)}
-                className="text-blue-600 text-sm font-medium"
+                className="text-sm font-medium text-brand-600 hover:underline"
               >
                 Load more
               </button>
@@ -138,7 +138,7 @@ export default function ReviewModal({isOpen, closeModal, landlordId}) {
         <div className="flex justify-end mt-4">
           <button
             onClick={handleClose}
-            className="px-4 py-2 bg-gray-200 rounded-lg"
+            className="btn-secondary"
           >
             Close
           </button>

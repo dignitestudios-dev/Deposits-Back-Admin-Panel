@@ -38,49 +38,50 @@ export default function Pagination({ pagnition, setPageNo }) {
   const paginationItems = getPagination();
 
   return (
-    <div className="flex items-center">
+    <div className="flex items-center gap-1">
       {/* Previous Button */}
       <button
+        type="button"
+        aria-label="Previous page"
         onClick={() => setPageNo(Math.max(currentPage - 1, 1))}
-        className="w-full p-3 text-base bg-transparent disabled:opacity-40 disabled:cursor-not-allowed"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition hover:bg-ink-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
         disabled={!canGoBack}
       >
-        <FaChevronLeft color="#979797" />
+        <FaChevronLeft size={12} />
       </button>
 
       {/* Pages */}
-      <div className="bg-white flex items-center rounded-[15px]">
-        {paginationItems.map((page, idx) =>
-          page === "..." ? (
-            <span
-              key={idx}
-              className="py-2 text-base text-gray-400"
-            >
-              ...
-            </span>
-          ) : (
-            <button
-              key={idx}
-              onClick={() => setPageNo(page)}
-              className={`px-4 py-2 text-base rounded-xl transition
-                ${page === currentPage
-                  ? "text-white bg-gradient-to-r from-[#2F7EF7] to-[#1C4A91]"
-                  : "text-[#6D6D6D]"
-                }`}
-            >
-              {page}
-            </button>
-          )
-        )}
-      </div>
+      {paginationItems.map((page, idx) =>
+        page === "..." ? (
+          <span key={idx} className="px-1 text-sm text-ink-400">
+            ...
+          </span>
+        ) : (
+          <button
+            type="button"
+            key={idx}
+            onClick={() => setPageNo(page)}
+            aria-current={page === currentPage ? "page" : undefined}
+            className={`h-9 min-w-[36px] rounded-lg px-2 text-sm font-medium transition ${
+              page === currentPage
+                ? "bg-brand-600 text-white shadow-card"
+                : "text-ink-500 hover:bg-ink-100"
+            }`}
+          >
+            {page}
+          </button>
+        )
+      )}
 
       {/* Next Button */}
       <button
+        type="button"
+        aria-label="Next page"
         onClick={() => setPageNo(Math.min(currentPage + 1, totalPages))}
-        className="w-full p-3 text-base bg-transparent disabled:opacity-40 disabled:cursor-not-allowed"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 transition hover:bg-ink-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
         disabled={!canGoNext}
       >
-        <FaAngleRight color="#2F7EF7" />
+        <FaAngleRight size={14} />
       </button>
     </div>
   );

@@ -1,32 +1,48 @@
 import { TbLoaderQuarter } from "react-icons/tb";
+import { FiDownload } from "react-icons/fi";
 
 const buttons = ["7d", "30d", "1y", "All"];
 
 export default function DashboardBar({ filter, setFilter, onDownload, downloading }) {
     return (
-        <div className=" w-full h-[60px] flex items-center justify-between  px-4 border-[1px] rounded-[8px] border-[#E3DBDB]">
-            <h1 className="text-[16px] font-medium leading-[20.4px] text-[#181818]">DashboardBar</h1>
-            <div className="flex items-center justify-center gap-2">
-  {buttons.map((label) => (
-    <button
-      key={label}
-      onClick={() => setFilter(label)}
-      className={`text-[14px] font-[400] leading-[20.4px]  bg-[#FBFBFB] border border-[#E3DBDB] rounded-[8px] px-3 py-2 ${
-        filter === label ? "bg-[#FFFFFF] text-[#0151DA] border-[#0151DA] border-[1px]" : "text-[#181818]"
-      }`}
-    >
-      {label}
-    </button>
-
-  ))}
-  <button
-    onClick={onDownload}
-    disabled={downloading}
-    className="text-[14px] font-[400] leading-[20.4px] text-[#ffffff] bg-black border border-[#E3DBDB] rounded-[24px] px-3 py-2 min-w-[132px] flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed"
-  >
-    {downloading ? <TbLoaderQuarter size={20} className="animate-spin" /> : "Download Report"}
-  </button>
-</div>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 className="page-title">Overview</h2>
+                <p className="mt-0.5 text-sm text-ink-500">Platform activity for the selected period.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+                <div className="flex rounded-full border border-ink-200 bg-white p-1 shadow-card">
+                    {buttons.map((label) => (
+                        <button
+                            type="button"
+                            key={label}
+                            onClick={() => setFilter(label)}
+                            className={`h-8 min-w-[48px] rounded-full px-3 text-sm font-medium transition-colors ${
+                                filter === label
+                                    ? "bg-brand-600 text-white shadow-card"
+                                    : "text-ink-500 hover:text-ink-900"
+                            }`}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
+                <button
+                    type="button"
+                    onClick={onDownload}
+                    disabled={downloading}
+                    className="btn-dark min-w-[160px]"
+                >
+                    {downloading ? (
+                        <TbLoaderQuarter size={18} className="animate-spin" />
+                    ) : (
+                        <>
+                            <FiDownload size={16} />
+                            Download Report
+                        </>
+                    )}
+                </button>
+            </div>
         </div>
     );
 }

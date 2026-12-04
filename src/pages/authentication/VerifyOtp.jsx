@@ -120,30 +120,20 @@ export default function VerifyOtp() {
    
   };
   return (
-    <div className="mt-10">
-      <img
-        src={logo}
-        alt="orange_logo"
-        className="w-[128px] mx-auto  relative z-10"
-      />
-      <div className="w-full h-auto relative z-10 backdrop-blur-[50px] flex flex-col  p-6 justify-center  rounded-[19px]">
-        <div className="w-auto flex  items-center">
-          
-
-          <h2 className="text-[24px] font-bold mx-auto leading-[36px] text-[#181818]">
-          Enter The code
-          </h2>
-        </div>
-        <p className="font-normal text-[13px] leading-[19px] text-[#959393] mt-3 text-center">
-        Enter the 4 digit code send to your email <br />
+    <div className="flex w-full max-w-[420px] flex-col px-6 py-10">
+      <img src={logo} alt="Deposits Back" className="h-10 w-auto self-start" />
+      <div className="mt-8">
+        <h2 className="text-3xl font-semibold tracking-tight text-ink-900">Enter the code</h2>
+        <p className="mt-1.5 text-sm text-ink-500">
+          Enter the 4 digit code sent to your email.
         </p>
 
         <form onSubmit={(e)=>{
           e.preventDefault();
           verifyOtp();
          
-        }} className="w-full md:w-[393px] mt-5 flex flex-col justify-center items-center gap-4">
-          <div className="w-full h-auto flex justify-center items-center gap-2">
+        }} className="mt-6 flex w-full flex-col items-center gap-5">
+          <div className="flex w-full items-center justify-between gap-3">
             {otp.map((_, index) => {
               return (
                 <input
@@ -155,21 +145,21 @@ export default function VerifyOtp() {
                   onKeyDown={(e) => handleKeyDown(e, index)}
                   onPaste={handlePaste}
                   ref={(el) => (inputs.current[index] = el)}
-                  className="w-[80px] h-[50px] rounded-[14px] bg-[#F6F6F6] outline-none text-center border-[1px] border-[#F4F4F4] text-[#262626] text-2xl focus-within:border-[#262626] flex items-center justify-center"
+                  className="h-14 w-full min-w-0 rounded-xl border border-ink-200 bg-white text-center text-2xl font-semibold text-ink-900 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
                 />
               );
             })}
           </div>
-          <div className="w-full  flex justify-end items-end">
+          <div className="flex w-full">
           <button
             type="submit"
-            className="w-[98px] h-[49px] rounded-[14px] bg-[#181818] text-white flex gap-2 items-center justify-center text-md font-medium"
+            className="btn-primary h-11 w-full"
           >
             {loading ? <FiLoader size={20} className="animate-spin" /> : <span>Submit</span>}
           </button>
           </div>
-          <div className="w-full h-auto flex justify-center items-center gap-5 pt-4">
-          <p className="w-[194px] h-[38px] flex items-center justify-center font-[500] text-[14px] leading-[19px] text-[#959393]  border-[1px] border-[#E3DBDB] rounded-[8px] ">
+          <div className="flex w-full items-center justify-between gap-3">
+          <p className="flex h-10 flex-1 items-center justify-center rounded-xl border border-ink-200 text-sm font-medium text-ink-500">
            
             {isActive ? (
               <CountDown
@@ -182,15 +172,21 @@ export default function VerifyOtp() {
               <button
                 type="button"
                 onClick={handleRestart}
-                className="outline-none text-[13px] border-none text-[#199BD1] font-[400]"
+                className="text-sm font-medium text-brand-600 outline-none hover:text-brand-800"
               >
                 Resend Code
               </button>
             )}
           </p>
-          <button type="button" onClick={()=>navigate("/auth/forgotPassword")} className="outline-none w-[194px] h-[38px] text-[14px]  text-[#181818] border-[1px] border-[#E3DBDB] rounded-[8px] font-[400]">Change Email</button>
+          <button type="button" onClick={()=>navigate("/auth/forgotPassword")} className="h-10 flex-1 rounded-xl border border-ink-200 text-sm font-medium text-ink-700 outline-none hover:bg-ink-50">Change Email</button>
           </div>          
         </form>
+        <p className="mt-6 text-center text-sm text-ink-500">
+          
+          <NavLink to="/auth/login" className="font-medium text-brand-600 hover:text-brand-800">
+            Back to login
+          </NavLink>
+        </p>
       </div>
     </div>
   );

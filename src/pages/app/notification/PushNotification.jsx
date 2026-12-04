@@ -42,7 +42,7 @@ export default function PushNotification() {
     return (
         <div>
             <NotificationBar modalIsOpen={modalIsOpen} setModalIsOpen={setModalIsOpen}/>
-            <div className="bg-white rounded-[10px] p-6 space-y-6">
+            <div className="card space-y-5 p-5">
          <NotificationFilter setSearch={handleSearch} sortBy={sortBy} setSortBy={handleSort}/>
          {loading ? <NotificationListSkeleton /> : <NotificationList Notification={Notification} deleteModalIsOpen={deleteModalIsOpen} setDeleteModalIsOpen={setDeleteModalIsOpen} pagination={pagination} setPage={setPage} getNotificationList={getNotificationList} filtered={Boolean(search)}/>}
          </div>

@@ -1,11 +1,8 @@
 import React from "react";
-import Modal from "react-modal";
-import { FiX } from "react-icons/fi";
 import { TbLoaderQuarter } from "react-icons/tb";
 import { formatStatus } from "../../../lib/helpers";
-
-// Make sure your app root id is 'root'
-Modal.setAppElement("#root");
+import ModalShell from "../../global/ModalShell";
+import Avatar from "../../global/Avatar";
 
 export default function BlockDeletedModal({
   isOpen,
@@ -15,65 +12,43 @@ export default function BlockDeletedModal({
   loading = false,
 }) {
   return (
-    <Modal
-      isOpen={isOpen}
-      onRequestClose={onClose}
-      overlayClassName="fixed inset-0 bg-black/30 flex items-center justify-center z-50 px-4"
-      className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 outline-none relative"
-    >
-      {/* Close Button */}
-      <button
-        onClick={onClose}
-        className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl"
-      >
-        <FiX />
-      </button>
-
+    <ModalShell isOpen={isOpen} onClose={onClose} maxWidth="max-w-lg">
       {/* User Info */}
-      <div className="flex items-center gap-3 mb-4">
-        <img
-          src={userInfo?.user?.profilePicture}
-          alt={userInfo?.user?.name}
-          className="w-12 h-12 rounded-full object-cover"
-        />
+      <div className="mb-4 flex items-center gap-3 pr-8">
+        <Avatar src={userInfo?.user?.profilePicture} name={userInfo?.user?.name} className="h-12 w-12" />
         <div>
-          <div className="font-semibold text-[15px] text-[#181818]">
+          <div className="font-semibold text-ink-900">
             {userInfo?.user?.name || userInfo?.name}
           </div>
-          <div className="text-xs text-[#565656]">
+          <div className="text-xs text-ink-500">
             {formatStatus(userInfo?.type || userInfo?.role)}
           </div>
         </div>
       </div>
 
-      {/* Title */}
-      {/* <div className="font-semibold text-[17px] mb-2">Unblock User</div> */}
-
       {/* Description */}
       {userInfo?.reason ? (
-        <div className="mb-8">
-          <div className="text-xs text-[#565656] mb-1">Block reason</div>
-          <div className="text-[13px] text-[#181818] bg-[#F6F6F6] border border-[#E6E6E6] rounded-lg p-3 whitespace-pre-wrap break-words max-h-[200px] overflow-y-auto">
+        <div className="mb-6">
+          <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-500">Block reason</div>
+          <div className="max-h-[200px] overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-ink-200 bg-ink-50 p-3.5 text-sm text-ink-700">
             {userInfo.reason}
           </div>
         </div>
       ) : (
-        <div className="text-[13px] text-[#181818] mb-8">
+        <div className="mb-6 text-sm text-ink-500">
           Are you sure you want to remove this {(userInfo?.type || userInfo?.role || "user").toLowerCase()} from the block list?
         </div>
       )}
 
       {/* Actions */}
-      <div className="flex justify-end gap-2 border-t pt-4">
-        <button
-          className="px-6 py-2 rounded-full bg-white border border-[#E6E6E6] text-[#181818] font-medium"
-          onClick={onClose}
-        >
+      <div className="flex justify-end gap-2 border-t border-ink-100 pt-4">
+        <button type="button" className="btn-secondary" onClick={onClose}>
           Cancel
         </button>
         <button
+          type="button"
           disabled={loading}
-          className="px-8 py-2 rounded-full bg-[#F04438] text-white font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+          className="btn-danger min-w-[104px]"
           onClick={() =>
             unblock(
               userInfo?.user?._id || userInfo?._id,
@@ -81,9 +56,9 @@ export default function BlockDeletedModal({
             )
           }
         >
-          {loading ? <TbLoaderQuarter size={22} className="animate-spin mx-auto" /> : "Unblock"}
+          {loading ? <TbLoaderQuarter size={20} className="animate-spin" /> : "Unblock"}
         </button>
       </div>
-    </Modal>
+    </ModalShell>
   );
 }

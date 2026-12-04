@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { FiLoader } from "react-icons/fi";
-import { useNavigate } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { logo } from "../../assets/export";
 import { useFormik } from "formik";
 
@@ -49,30 +49,22 @@ export default function ForgotPassword() {
     });
 
   return (
-    <div className="mt-10">
-      <img
-        src={logo}
-        alt="orange_logo"
-        className="w-[128px] mx-auto  relative z-10"
-      />
-      <div className="w-full h-auto relative z-10 backdrop-blur-[50px] flex flex-col  p-6 justify-center   rounded-[19px]">
-        <div className="w-auto flex  items-center">
-      
-
-          <h2 className="text-[24px] font-[500] mx-auto leading-[36px] text-[#181818]">
-            Forgot Password
-          </h2>
+    <div className="flex w-full max-w-[420px] flex-col px-6 py-10">
+      <img src={logo} alt="Deposits Back" className="h-10 w-auto self-start" />
+      <div className="mt-8">
+        <div className="mb-6">
+          <h2 className="text-3xl font-semibold tracking-tight text-ink-900">Forgot Password</h2>
+          <p className="mt-1.5 text-sm text-ink-500">Enter your email and we will send you a code.</p>
         </div>
-       
 
         <form
           onSubmit={handleSubmit}
-          className="w-full md:w-[393px] mt-5 flex flex-col justify-start items-start gap-4"
+          className="flex w-full flex-col items-start gap-4"
         >
-          <div className="w-full h-auto flex flex-col justify-start items-start gap-1">
+          <div className="flex w-full flex-col items-start gap-1.5">
             <label
               htmlFor="email"
-              className="text-[#181818] font-medium text-sm "
+              className="text-sm font-medium text-ink-700"
             >
               Email 
             </label>
@@ -83,26 +75,28 @@ export default function ForgotPassword() {
               value={values.email}
               onChange={handleChange}
               onBlur={handleBlur}
-              className={`w-full h-[49px] border-[0.8px] bg-[#F6F6F6] outline-none rounded-[8px] placeholder:text-[#959393] text-[#262626] px-3 text-[16px] font-normal leading-[20.4px] ${
-                errors?.email && touched?.email
-                  ? "border-red-500"
-                  : "border-[#F4F4F4]"
-              }`}
+              className={`field ${errors?.email && touched?.email ? "border-red-500 focus:border-red-500 focus:ring-red-500/10" : ""}`}
               placeholder="Email Address"
             />
             {errors.email && touched.email ? (
-              <p className="text-red-700 text-sm font-medium">{errors.email}</p>
+              <p className="text-xs font-medium text-red-600">{errors.email}</p>
             ) : null}
           </div>
-          <div className=" w-full h-auto flex justify-end items-end gap-1">
+          <div className="flex w-full">
             <button
             type="submit"
-            className="w-[98px] h-[49px] rounded-[24px] bg-[#181818] text-white flex gap-2 items-center justify-center text-[16px] font-[400]"
+            className="btn-primary h-11 w-full"
           >
             {loading ? <FiLoader size={20} className="animate-spin" /> : <span>Continue</span>}
           </button>
           </div>
         </form>
+        <p className="mt-6 text-center text-sm text-ink-500">
+          Remembered it?{" "}
+          <NavLink to="/auth/login" className="font-medium text-brand-600 hover:text-brand-800">
+            Back to login
+          </NavLink>
+        </p>
       </div>
     </div>
   );

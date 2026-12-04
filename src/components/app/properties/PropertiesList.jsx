@@ -1,68 +1,59 @@
-import React from "react";
-import { FiEdit } from "react-icons/fi";
+import { FiArrowUpRight } from "react-icons/fi";
 import { useNavigate } from "react-router";
 import { dateFormate } from "../../../lib/helpers";
 import Pagination from "../../global/Pagination";
 import EmptyState from "../../global/EmptyState";
-
-const badgeClass = (status) => {
-  if (status === "Paid") return "bg-green-100 text-green-700";
-  if (status === "Pending") return "bg-yellow-100 text-yellow-700";
-  if (status === "Unpaid") return "bg-red-100 text-red-700";
-  return "bg-gray-200 text-gray-700";
-};
+import StatusBadge from "../../global/StatusBadge";
+import Avatar from "../../global/Avatar";
 
 export default function PropertiesList({properties,pagination,setPage,filtered}) {
   const navigate = useNavigate();
   return (
-    <div className="  overflow-hidden">
-    {/* Header */}
-    <div className="grid grid-cols-8 font-[400] bg-[#F6F6F6] py-4 px-2 rounded-[16px] text-[14px] text-[#565656]">
-      <div className="pl-2">Unique Code</div>
-      <div>Property Name</div>
-      <div>Lease Start Date</div>
-      <div>Lease End Date</div>
-      <div>Rent</div>
-      <div>Owner</div>
-      <div>Rent Status</div>
-      <div>Status</div>
-    </div>
-    {/* Rows */}
-    {properties.map((property, idx) => (
-      <div
-        key={idx}
-        onClick={() => navigate(`/properties/${property._id}`)}
-        className="cursor-pointer grid grid-cols-8 items-center py-4 px-2 text-[14px] font-[400] border-b"
-      >
-        <div className="pl-2 flex items-center gap-1 text-[#0151DA] underline">
-          <FiEdit size={16} />
-          <span>{property.uniquePropertyCode}</span>
+    <div>
+      <div className="overflow-x-auto">
+        <div className="min-w-[900px]">
+          {/* Header */}
+          <div className="grid grid-cols-8 gap-3 rounded-xl bg-ink-50 px-4 py-3">
+            <div className="th">Unique Code</div>
+            <div className="th">Property Name</div>
+            <div className="th">Lease Start</div>
+            <div className="th">Lease End</div>
+            <div className="th">Rent</div>
+            <div className="th">Owner</div>
+            <div className="th">Rent Status</div>
+            <div className="th">Status</div>
+          </div>
+          {/* Rows */}
+          {properties.map((property, idx) => (
+            <div
+              key={idx}
+              onClick={() => navigate(`/properties/${property._id}`)}
+              className="grid cursor-pointer grid-cols-8 items-center gap-3 border-b border-ink-100 px-4 py-3.5 text-sm text-ink-700 transition-colors last:border-0 hover:bg-ink-50/70"
+            >
+              <div className="flex items-center gap-1.5 font-medium text-brand-600">
+                <span>{property.uniquePropertyCode}</span>
+                <FiArrowUpRight size={14} />
+              </div>
+              <div className="truncate font-medium text-ink-900" title={property.name}>{property.name}</div>
+              <div>{property.leaseStartDate==="null" ? "--" : dateFormate(property.leaseStartDate) }</div>
+              <div>{property.leaseEndDate==="null" ? "--" : dateFormate(property.leaseEndDate) }</div>
+              <div>${property.rent}</div>
+              <div className="flex min-w-0 items-center gap-2">
+                <Avatar src={property.landlord.profilePicture} name={property.landlord.name} className="h-7 w-7" />
+                <span className="truncate">{property.landlord.name || property.tenant.name}</span>
+              </div>
+              <div>
+                <StatusBadge status={property.paymentStatus} />
+              </div>
+              <div>{property.status}</div>
+            </div>
+          ))}
+          {properties.length === 0 && <EmptyState filtered={filtered} />}
         </div>
-        <div className="truncate max-w-[100px]">{property.name}</div>
-        <div>{property.leaseStartDate==="null" ? "--" : dateFormate(property.leaseStartDate) }</div>
-        <div>{property.leaseEndDate==="null" ? "--" : dateFormate(property.leaseEndDate) }</div>
-        <div>${property.rent}</div>
-        <div className="flex items-center gap-2">
-          <img
-            src={property.landlord.profilePicture}
-            alt={property.landlord.name}
-            className="w-7 h-7 rounded-full object-cover"
-          />
-          <span className="truncate max-w-[100px]">{property.landlord.name || property.tenant.name}</span>
-        </div>
-        <div>
-          <span className={`rounded-full px-4 py-1 font-semibold text-xs ${badgeClass(property.paymentStatus)}`}>
-            {property.paymentStatus}
-          </span>
-        </div>
-        <div>{property.status}</div>
       </div>
-    ))}
-    {properties.length === 0 && <EmptyState filtered={filtered} />}
-    <div className="flex justify-end">
-      <Pagination pagnition={pagination} setPageNo={setPage}/>
+      <div className="mt-4 flex justify-end">
+        <Pagination pagnition={pagination} setPageNo={setPage}/>
+      </div>
     </div>
-  </div>
-) ;
-};
-
+  );
+}

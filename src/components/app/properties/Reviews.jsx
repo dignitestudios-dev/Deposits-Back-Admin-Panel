@@ -17,25 +17,25 @@ export default function Reviews({ avgRating, reviewCount, landlordId }) {
   const rating = count > 0 ? Number(avgRating) || 0 : 0;
 
   return (
-    <div className="bg-[#D6F4C7] rounded-[10px] p-5 w-full flex flex-col items-center gap-6">
+    <div className="flex w-full flex-col items-center gap-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
       <div className="flex items-center gap-2 w-full">
-        <div className="w-[40px] h-[40px] flex items-center justify-center rounded-full border-[#2A4D14] border-[1px]">
-          <FiZap className="text-[#2A4D14]" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-800/30">
+          <FiZap className="text-emerald-900" />
         </div>
 
-        <span className="text-[#2A4D14] font-[400] text-[16px]">
+        <span className="text-base font-medium text-emerald-900">
           Rating and reviews
         </span>
       </div>
 
-      <div className="flex  items-center w-full gap-6 mt-2">
-        <span className="text-[54px] font-[600] text-[#2A4D14] leading-none ">
+      <div className="flex w-full items-center gap-6">
+        <span className="text-5xl font-semibold leading-none text-emerald-900 ">
           {count > 0 ? rating.toFixed(1) : "--"}
         </span>
 
-        <div className="flex flex-col text-[#2A4D14] text-[22px] gap-1">
+        <div className="flex flex-col text-xl text-emerald-700 gap-1">
           <div className="flex items-center gap-1">{renderStars(rating)}</div>
-          <span className="text-[16px] text-[#2A4D14]">
+          <span className="text-sm text-emerald-900">
             {count > 0 ? <>Based on <span>{count}</span> Reviews</> : "No reviews yet"}
           </span>
         </div>
@@ -44,7 +44,7 @@ export default function Reviews({ avgRating, reviewCount, landlordId }) {
       <button
         onClick={() => setOpenModal(true)}
         disabled={!landlordId || count === 0}
-        className="w-full bg-white text-[#2A4D14] font-[400] rounded-full py-2 mt-2  text-[18px] disabled:opacity-60 disabled:cursor-not-allowed"
+        className="btn-secondary w-full text-emerald-900 hover:bg-white/70"
       >
         Read Reviews
       </button>

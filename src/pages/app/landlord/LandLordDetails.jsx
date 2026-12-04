@@ -113,16 +113,16 @@ export default function LandLordDetails() {
         unblockLandlord={unblockLandlord}
         actionLoading={actionLoading}
       />
-      <div className="w-full flex gap-4">
-        <div className="w-full h-full space-y-4 bg-white rounded-[10px] p-4">
+      <div className="flex w-full flex-col gap-4 xl:flex-row">
+        <div className="card min-w-0 flex-1 space-y-5 p-5">
           <Filter setType={handleType} type={type} setRentStatus={handleRentStatus} setSearch={handleSearch} rentStatus={rentStatus}/>
-          {propertiesLoading ? <Skeleton /> : landlordproperties.length === 0 ? <EmptyState filtered={isFiltered} message={isFiltered ? undefined : "No properties found."} /> : <PropertieList properties={landlordproperties}/>
+          {propertiesLoading ? <Skeleton columns={6} /> : landlordproperties.length === 0 ? <EmptyState filtered={isFiltered} message={isFiltered ? undefined : "No properties found."} /> : <PropertieList properties={landlordproperties}/>
           }
           <div className="flex justify-end">
             <Pagination pagnition={pagination} setPageNo={setPage}/>
           </div>
         </div>
-        <div className="w-[55%]     h-full bg-white rounded-[10px] p-4">
+        <div className="card h-fit w-full p-5 xl:w-[42%]">
           <LandLordContact landlord={landlordDetails} />
         </div>
       </div>

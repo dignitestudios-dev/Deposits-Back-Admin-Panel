@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import Modal from "react-modal";
-import { FiX } from "react-icons/fi";
+import ModalShell from "../../global/ModalShell";
 import { SuccessToast } from "../../global/Toaster";
 import { useFormik } from "formik";
 
@@ -9,7 +8,6 @@ import { notificationValues } from "../../../init/app/App";
 import { notificationSchema, NOTIFICATION_TITLE_MAX, NOTIFICATION_DETAIL_MAX } from "../../../schema/app/AppSchema";
 import { processError } from "../../../lib/utils";
 import { TbLoaderQuarter } from "react-icons/tb";
-Modal.setAppElement("#root"); // make sure your app root id is 'root'
 
 export default function CreateNotification({ isOpen, onClose ,getNotificationList}) {
   const [tab, setTab] = useState("landlord");
@@ -50,77 +48,55 @@ export default function CreateNotification({ isOpen, onClose ,getNotificationLis
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onRequestClose={handleClose}
-      overlayClassName="fixed inset-0 bg-black/30 flex items-center justify-center z-50"
-      className="bg-white rounded-2xl shadow-xl w-full max-w-[520px] p-6 outline-none relative"
-    >
-      {/* Close Button */}
-      <button
-        type="button"
-        onClick={handleClose}
-        className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-xl"
-      >
-        <FiX />
-      </button>
-
-      {/* Notification */}
+    <ModalShell isOpen={isOpen} onClose={handleClose} title="Create Notification">
       <form  onSubmit={(e) => {
             e.preventDefault();
             handleSubmit(e);
           }}>
       <div className="mb-4">
-        <label className="block font-semibold text-[14px] mb-1">Notification</label>
+        <label htmlFor="title" className="mb-1.5 block text-sm font-medium text-ink-700">Title</label>
         <input 
         onChange={handleChange} 
         name="title" 
         onBlur={handleBlur}
         id="title" 
-        className="bg-[#F6F6F6] w-full outline-none rounded-[6px] px-4 py-3 text-[14px] font-[400] text-[#181818]" 
+        className="field" 
         value={values.title}
         maxLength={NOTIFICATION_TITLE_MAX}
         placeholder="Enter notification title"/>
-        <div className="flex justify-between text-[12px] mt-1">
-          <span className="text-[#FF3B30]">{touched.title && errors.title}</span>
-          <span className="text-[#181818] font-[400]">{values.title.length}/{NOTIFICATION_TITLE_MAX}</span>
+        <div className="mt-1 flex justify-between text-xs">
+          <span className="text-red-600">{touched.title && errors.title}</span>
+          <span className="text-ink-400">{values.title.length}/{NOTIFICATION_TITLE_MAX}</span>
         </div>
       </div>
 
       {/* Send To Tabs */}
       <div className="mb-4">
-        <label className="block font-semibold text-[14px] mb-1">Send To</label>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className={`flex-1 py-2 rounded-[8px] font-[400] text-[14px] transition ${
-              tab === "landlord"
-                ? "bg-gradient-to-t from-[#003897] to-[#0151DA] text-white"
-                : "bg-white text-[#181818] border border-[#E6E6E6]"
-            }`}
-            onClick={() => setTab("landlord")}
-          >
-            Landlord
-          </button>
-          <button
-            type="button"
-            className={`flex-1 py-2 rounded-[8px] font-[400] text-[14px] transition ${
-              tab === "tenant"
-                ? "bg-gradient-to-t from-[#003897] to-[#0151DA] text-white"
-                : "bg-white text-[#181818] border border-[#E3DBDB]"
-            }`}
-            onClick={() => setTab("tenant")}
-          >
-            Tenant
-          </button>
+        <label className="mb-1.5 block text-sm font-medium text-ink-700">Send To</label>
+        <div className="flex rounded-full bg-ink-100 p-1">
+          {[
+            { value: "landlord", label: "Landlord" },
+            { value: "tenant", label: "Tenant" },
+          ].map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={`h-9 flex-1 rounded-full text-sm font-medium transition-all ${
+                tab === option.value ? "bg-white text-ink-900 shadow-card" : "text-ink-500 hover:text-ink-900"
+              }`}
+              onClick={() => setTab(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Description */}
       <div className="mb-6">
-        <label className="block font-semibold text-[14px] mb-1">Description</label>
+        <label htmlFor="detail" className="mb-1.5 block text-sm font-medium text-ink-700">Description</label>
         <textarea
-          className="w-full bg-[#F6F6F6] rounded-[8px] px-4 py-3 text-[15px] font-normal outline-none resize-none min-h-[70px] max-h-[120px]"
+          className="field h-auto max-h-[160px] min-h-[96px] resize-none py-3"
           placeholder="Description here"
           maxLength={NOTIFICATION_DETAIL_MAX}
           name="detail"
@@ -129,37 +105,22 @@ export default function CreateNotification({ isOpen, onClose ,getNotificationLis
           value={values.detail}
           onChange={handleChange}
         />
-        <div className="flex justify-between text-[12px] mt-1">
-          <span className="text-[#FF3B30]">{touched.detail && errors.detail}</span>
-          <span className="text-[#181818] font-[400]">{values.detail.length}/{NOTIFICATION_DETAIL_MAX}</span>
+        <div className="mt-1 flex justify-between text-xs">
+          <span className="text-red-600">{touched.detail && errors.detail}</span>
+          <span className="text-ink-400">{values.detail.length}/{NOTIFICATION_DETAIL_MAX}</span>
         </div>
       </div>
 
       {/* Actions */}
-      <div className="flex justify-end gap-2 mt-2">
-        <button
-          type="button"
-          className="px-6 py-2 rounded-full bg-white border border-[#E6E6E6] text-[#181818] font-medium"
-          onClick={handleClose}
-        >
+      <div className="flex justify-end gap-2">
+        <button type="button" className="btn-secondary" onClick={handleClose}>
           Cancel
         </button>
-        {isLoading ? <button
-          type="button"
-          disabled
-          className="px-8 py-2 rounded-full bg-[#181818] text-white font-medium cursor-not-allowed justify-center items-center"
-        >
-          <TbLoaderQuarter size={25} className=" animate-spin justify-center items-center flex w-full" /> 
-        </button> : <button
-          type="submit"
-          className="px-8 py-2 rounded-full bg-[#181818] text-white font-medium"
-        >
-          Send
+        <button type="submit" disabled={isLoading} className="btn-primary min-w-[96px]">
+          {isLoading ? <TbLoaderQuarter size={20} className="animate-spin" /> : "Send"}
         </button>
-        }
       </div>
-
       </form>
-    </Modal>
+    </ModalShell>
   );
 }

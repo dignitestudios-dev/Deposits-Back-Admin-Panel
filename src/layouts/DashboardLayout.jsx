@@ -1,6 +1,4 @@
-import { Outlet } from "react-router";
-import DummyNavbar from "../components/layout/Navbar";
-import DummySidebaar from "../components/layout/Sidebaar";
+import { Outlet, useLocation } from "react-router";
 import { useEffect, useState } from "react";
 import NoInternetModal from "../components/global/NoInternet";
 import { NoInternetImage } from "../assets/export";
@@ -10,6 +8,8 @@ import LogOutModal from "../components/authentication/LogOutModal";
 
 const DashboardLayout = () => {
   const [openNoInternet, setOpenNoInternet] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     if (!navigator.onLine) {
@@ -17,27 +17,44 @@ const DashboardLayout = () => {
       setOpenNoInternet(true);
     }
   }, []);
+
+  // The mobile menu closes after every navigation.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
   return (
-    <div className="w-full h-screen flex flex-col justify-start items-start">
-      <div className="w-full flex items-end justify-end ">
-        <div className=" w-[calc(100%-15.9rem)]  bg-[#FBFBFB] z-10  border-b-[1px] border-[#E3DBDB] h-14">
-          <Navbar />
-        </div>
-      </div>
+    <div className="flex h-screen w-full overflow-hidden bg-ink-50">
       <img src={NoInternetImage} alt="" className="hidden" />
-      <div className="w-full h-full flex justify-start items-start  absolute  ">
-        <div className="w-64 h-screen bg-[#FBFBFB] border-r-[1px] border-[#E3DBDB]  ">
-      
-          <Sidebaar />
-        
+
+      {/* Desktop sidebar */}
+      <aside className="hidden w-64 shrink-0 border-r border-ink-200 bg-white lg:block">
+        <Sidebaar />
+      </aside>
+
+      {/* Mobile drawer */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <div
+            className="absolute inset-0 animate-fade-in bg-ink-900/40"
+            onClick={() => setMenuOpen(false)}
+          />
+          <aside className="relative h-full w-64 animate-rise-in bg-white shadow-pop">
+            <Sidebaar onNavigate={() => setMenuOpen(false)} />
+          </aside>
         </div>
-        
-        <div className="w-[calc(100%-15rem)] h-screen pt-16 px-4 overflow-y-auto bg-[#F3F8FF] ">
-          <NoInternetModal isOpen={openNoInternet} />
-          <LogOutModal />
-          <Outlet />
-        </div>
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Navbar onMenuClick={() => setMenuOpen(true)} />
+        <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+          <div className="mx-auto w-full max-w-[1440px] animate-rise-in">
+            <NoInternetModal isOpen={openNoInternet} />
+            <Outlet />
+          </div>
+        </main>
       </div>
+      <LogOutModal />
     </div>
   );
 };

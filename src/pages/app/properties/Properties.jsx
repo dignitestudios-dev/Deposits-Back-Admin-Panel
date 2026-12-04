@@ -42,9 +42,9 @@ export default function Properties() {
         return ()=>{ ignore=true }
       }, [page,search,type,rentStatus,sortBy])
     return (
-        <div className=" bg-white rounded-[10px] p-6 space-y-6">
+        <div className="card space-y-5 p-5">
             <Filter type={type} setType={handleType} status={rentStatus} setStatus={handleRentStatus} setSearch={handleSearch} sortBy={sortBy} setSortBy={handleSort}/>
-            {loading ? <Skeleton /> : <PropertiesList properties={properties} pagination={pagination} setPage={setPage} filtered/>}
+            {loading ? <Skeleton columns={8} /> : <PropertiesList properties={properties} pagination={pagination} setPage={setPage} filtered/>}
         </div>
     );
 }

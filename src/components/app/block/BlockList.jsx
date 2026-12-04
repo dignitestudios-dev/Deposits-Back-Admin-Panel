@@ -5,6 +5,8 @@ import BlockDeletedModal from "./BlockDeletedModal";
 import { dateFormate, formatStatus } from "../../../lib/helpers";
 import Pagination from "../../global/Pagination";
 import EmptyState from "../../global/EmptyState";
+import Avatar from "../../global/Avatar";
+import Skeleton from "../dashboard/Skeleton";
 
 // A reason longer than this is cut in the table; the full text opens in a popup.
 const REASON_PREVIEW_LENGTH = 60;
@@ -15,7 +17,7 @@ const getTarget = (block) =>
     ? { ...block.property, picture: block.property?.images?.[0] }
     : { ...block.user, picture: block.user?.profilePicture };
 
-export default function BlockList({blockUser,pagination,setPage,type,setType , deleteModalIsOpen , setDeleteModalIsOpen , unblock , unblocking , filtered}) {
+export default function BlockList({blockUser,pagination,setPage,type,setType , deleteModalIsOpen , setDeleteModalIsOpen , unblock , unblocking , loading , filtered}) {
 
 const navigate = useNavigate(); 
 const [userInfo, setUserInfo] = useState(null);
@@ -40,86 +42,87 @@ const viewDetails = (block) => {
 };
 
   return (
-    <div className="overflow-hidden">
+    <div>
       {/* Tabs */}
-      <div className="flex gap-4 mb-2 p-1 w-[40%] bg-[#F6F6F6] rounded-full">
-        {["landlord","tenant","property"].map((tab ,index) => (
+      <div className="mb-4 inline-flex rounded-full bg-ink-100 p-1">
+        {["landlord","tenant","property"].map((tab) => (
           <button
-            key={index}
-           
+            type="button"
+            key={tab}
             onClick={() => setType(tab)}
-            className={`px-10 py-2 rounded-full text-[14px] font-[500] w-full   transition-all ${
+            className={`h-9 rounded-full px-7 text-sm font-medium transition-all ${
               type === tab
-                ? "bg-black text-white"
-                : " text-[#181818]"
+                ? "bg-white text-ink-900 shadow-card"
+                : "text-ink-500 hover:text-ink-900"
             }`}
           >
             {formatStatus(tab)}
           </button>
         ))}
       </div>
-      {/* Header */}
-      <div className="grid grid-cols-6 font-semibold bg-gray-50 py-4 px-2 rounded-xl text-xs text-gray-700">
-        <div>{type === "property" ? "Property Name" : "User Name"}</div>
-        <div>Blocked Date</div>
-        <div className="col-span-2">Reason</div>
-        <div className="pl-10">Action</div>
-      </div>
-      {/* Rows */}
-      {blockUser.map((block) => {
-        const target = getTarget(block);
-        return (
-        <div
-          key={block._id}
-          className="grid grid-cols-6 items-center  px-2 text-sm border-b last:border-b-0"
-        >
-          <div className="flex items-center gap-2">
-            <img
-              src={target.picture}
-              alt={target.name}
-              className="w-7 h-7 rounded-full object-cover"
-            />
-            <span className="truncate max-w-[120px]">{target.name}</span>
+      {loading ? <Skeleton columns={6} /> : (
+      <div className="overflow-x-auto">
+        <div className="min-w-[760px]">
+          {/* Header */}
+          <div className="grid grid-cols-6 gap-3 rounded-xl bg-ink-50 px-4 py-3">
+            <div className="th">{type === "property" ? "Property Name" : "User Name"}</div>
+            <div className="th">Blocked Date</div>
+            <div className="th col-span-2">Reason</div>
+            <div className="th col-span-2">Action</div>
           </div>
-          <div>{dateFormate(block.createdAt)}</div>
-          <div className="col-span-2 bg-[#F6F6F6] border border-[#E6E6E6] px-2 py-3 mr-2 break-words">
-            {block.reason?.length > REASON_PREVIEW_LENGTH ? (
-              <>
-                {block.reason.slice(0, REASON_PREVIEW_LENGTH).trimEnd()}...{" "}
+          {/* Rows */}
+          {blockUser.map((block) => {
+            const target = getTarget(block);
+            return (
+            <div
+              key={block._id}
+              className="grid grid-cols-6 items-center gap-3 border-b border-ink-100 px-4 py-3.5 text-sm text-ink-700 last:border-0 hover:bg-ink-50/70"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Avatar src={target.picture} name={target.name} className="h-8 w-8" />
+                <span className="truncate font-medium text-ink-900" title={target.name}>{target.name}</span>
+              </div>
+              <div>{dateFormate(block.createdAt)}</div>
+              <div className="col-span-2 break-words">
+                {block.reason?.length > REASON_PREVIEW_LENGTH ? (
+                  <>
+                    {block.reason.slice(0, REASON_PREVIEW_LENGTH).trimEnd()}...{" "}
+                    <button
+                      type="button"
+                      onClick={() => setReasonView({ name: target.name, reason: block.reason })}
+                      className="text-xs font-medium text-brand-600 hover:underline"
+                    >
+                      View full reason
+                    </button>
+                  </>
+                ) : (
+                  block.reason || "--"
+                )}
+              </div>
+              <div className="col-span-2 flex gap-4">
+                <button type="button" onClick={() => openUnblock(block)} className="text-sm font-medium text-red-600 hover:underline">Unblock</button>
                 <button
                   type="button"
-                  onClick={() => setReasonView({ name: target.name, reason: block.reason })}
-                  className="text-[#1569BF] font-medium text-xs hover:underline"
+                  onClick={() => viewDetails(block)}
+                  disabled={!target._id}
+                  title={target._id ? undefined : "This record no longer exists"}
+                  className="text-sm font-medium text-brand-600 hover:underline disabled:cursor-not-allowed disabled:no-underline disabled:opacity-40"
                 >
-                  View full reason
+                  View Details
                 </button>
-              </>
-            ) : (
-              block.reason || "--"
-            )}
-          </div>
-          <div className="flex gap-3 pl-10">
-            <button onClick={() => openUnblock(block)} className="text-[#F04438] font-medium text-xs hover:underline">Unblock</button>
-            <button
-              onClick={() => viewDetails(block)}
-              disabled={!target._id}
-              title={target._id ? undefined : "This record no longer exists"}
-              className="text-[#1569BF] font-medium text-xs hover:underline disabled:opacity-40 disabled:no-underline disabled:cursor-not-allowed"
-            >
-              View Details
-            </button>
-          </div>
+              </div>
+            </div>
+            );
+          })}
+          {blockUser.length === 0 && <EmptyState filtered={filtered} message={filtered ? undefined : "No blocked records found."} />}
         </div>
-        );
-      })}
-      {blockUser.length === 0 && <EmptyState filtered={filtered} message={filtered ? undefined : "No blocked records found."} />}
-      <div className="flex justify-end my-4">
-
-      <Pagination pagnition={pagination} setPageNo={setPage}/>
       </div>
-    <BlockReasonModal isOpen={Boolean(reasonView)} onClose={() => setReasonView(null)} name={reasonView?.name} reason={reasonView?.reason} />
-    <BlockDeletedModal isOpen={deleteModalIsOpen} onClose={() => setDeleteModalIsOpen(false)} userInfo={userInfo} unblock={unblock} loading={unblocking} />
+      )}
+      <div className="mt-4 flex justify-end">
+        {!loading && <Pagination pagnition={pagination} setPageNo={setPage}/>}
+      </div>
+      <BlockReasonModal isOpen={Boolean(reasonView)} onClose={() => setReasonView(null)} name={reasonView?.name} reason={reasonView?.reason} />
+      <BlockDeletedModal isOpen={deleteModalIsOpen} onClose={() => setDeleteModalIsOpen(false)} userInfo={userInfo} unblock={unblock} loading={unblocking} />
     </div>
-   
   );
 }
